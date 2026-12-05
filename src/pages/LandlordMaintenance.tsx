@@ -303,7 +303,7 @@ export default function LandlordMaintenance() {
   return (
     <div className="space-y-6 animate-fade-in">
       {successMessage && <PageBanner message={successMessage} onDismiss={() => setSuccessMessage('')} />}
-      {submitError && <PageBanner message={submitError} type="error" onDismiss={() => setSubmitError('')} />}
+      {submitError && <PageBanner message={submitError} onDismiss={() => setSubmitError('')} />}
       <h2 className="font-display text-2xl font-bold">Maintenance & Finance Hub</h2>
 
       <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto">

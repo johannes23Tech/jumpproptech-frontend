@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { 
   LayoutDashboard, Building2, Key, Users, Wallet, LogOut, 
   FileText, MessageSquare, Wrench, CreditCard, UserCircle, 
-  Download, ShieldAlert, ShieldCheck, MoreHorizontal, ClipboardList, DollarSign, FileSignature, Palette, BarChart3, ClipboardCheck
+  Download, ShieldAlert, ShieldCheck, MoreHorizontal, ClipboardList, DollarSign, FileSignature, Palette, BarChart3, ClipboardCheck, QrCode
 } from 'lucide-react';
 import InstallPWA from './InstallPWA';
 import CommandPalette from './CommandPalette'; 
@@ -45,6 +45,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Admin Dashboard', path: '/administrator', icon: LayoutDashboard },
     ...(hasPermission(user, 'properties.view') ? [{ name: 'Properties', path: '/properties', icon: Building2 }] : []),
     ...(hasPermission(user, 'units.view') ? [{ name: 'Units', path: '/units', icon: Key }] : []),
+    ...(hasPermission(user, 'qr.manage') ? [{ name: 'Marketing QR', path: '/marketing-qr', icon: QrCode }] : []),
     ...(hasPermission(user, 'tenants.view') ? [{ name: 'Tenants', path: '/tenants', icon: Users }] : []),
     ...(hasPermission(user, 'applications.view') ? [{ name: 'Applications', path: '/applications', icon: ClipboardList }] : []),
     ...((hasPermission(user, 'leases.view') || hasPermission(user, 'deposits.view')) ? [{ name: 'Tenancy', path: '/tenancy', icon: FileText }] : []),
@@ -65,6 +66,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Dashboard', path: '/manage', icon: LayoutDashboard },
     ...(hasPermission(user, 'properties.view') ? [{ name: 'Properties', path: '/properties', icon: Building2 }] : []),
     ...(hasPermission(user, 'units.view') ? [{ name: 'Units', path: '/units', icon: Key }] : []),
+    ...(hasPermission(user, 'qr.manage') ? [{ name: 'Marketing QR', path: '/marketing-qr', icon: QrCode }] : []),
     ...(hasPermission(user, 'tenants.view') ? [{ name: 'Tenants', path: '/tenants', icon: Users }] : []),
     ...(hasPermission(user, 'applications.view') ? [{ name: 'Applications', path: '/applications', icon: ClipboardList }] : []),
     ...((hasPermission(user, 'leases.view') || hasPermission(user, 'deposits.view')) ? [{ name: 'Tenancy', path: '/tenancy', icon: FileText }] : []),

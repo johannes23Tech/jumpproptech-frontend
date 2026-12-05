@@ -291,7 +291,90 @@ export const api = {
     return handleResponse(res);
   },
 
-  // --- TENANT APPLICATIONS (staff) ---
+  // --- MARKETING QR (poster / billboard) ---
+
+  getMarketingQr: async () => {
+    const res = await fetchWithNetworkError(`${API_URL}/marketing_qr.php`, { headers: getHeaders() });
+    return handleResponse(res);
+  },
+
+  generateMarketingQr: async (data: { label?: string; expires_in_days?: number }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/marketing_qr.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  revokeMarketingQr: async (id: number) => {
+    const res = await fetchWithNetworkError(`${API_URL}/marketing_qr.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ action: 'revoke', id }),
+    });
+    return handleResponse(res);
+  },
+
+  // --- PUBLIC QR ONBOARDING (no session) ---
+
+  lookupOnboardingToken: async (token: string) => {
+    const res = await fetchWithNetworkError(
+      `${API_URL}/public/onboarding.php?token=${encodeURIComponent(token)}`,
+      { headers: { 'Content-Type': 'application/json' } },
+    );
+    return handleResponse(res);
+  },
+
+  submitTenantApplication: async (data: any) => {
+    const res = await fetchWithNetworkError(`${API_URL}/public/onboarding.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  // --- PUBLIC AVAILABLE UNITS (scanned from marketing QR) ---
+
+  getAvailableUnits: async () => {
+    const res = await fetchWithNetworkError(`${API_URL}/public/available_units.php`, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return handleResponse(res);
+  },
+
+  bookViewing: async (data: {
+    unit_id: number;
+    tenant_name: string;
+    tenant_email: string;
+    tenant_phone: string;
+    slot_id: number;
+  }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/public/viewings.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  getViewingSlots: async (unitId: number) => {
+    const res = await fetchWithNetworkError(`${API_URL}/public/viewings.php?unit_id=${unitId}`, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return handleResponse(res);
+  },
+
+  getContractForm: async (unitId: number) => {
+    const res = await fetchWithNetworkError(`${API_URL}/public/contract_form.php?unit_id=${unitId}`, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return handleResponse(res);
+  },
+
+  // --- TENANTS ---
+
   getApplications: async (status?: string) => {
     const url = status ? `${API_URL}/applications.php?status=${encodeURIComponent(status)}` : `${API_URL}/applications.php`;
     const res = await fetchWithNetworkError(url, { headers: getHeaders() });
@@ -722,6 +805,22 @@ export const api = {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({ action: 'record_cash', id }),
+    });
+    return handleResponse(res);
+  },
+
+  // Physical card terminal / Ozow payment (no online gateway flow).
+  recordCardMachinePayment: async (data: {
+    tenant_id: number;
+    amount: number;
+    method: 'card_machine' | 'ozow';
+    reference?: string | null;
+    note?: string | null;
+  }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/rent.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ action: 'record_card_machine', ...data }),
     });
     return handleResponse(res);
   },
