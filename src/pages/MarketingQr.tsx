@@ -98,7 +98,7 @@ export default function MarketingQr() {
           {canManage && (
             <PremiumButton
               onClick={() => void generate()}
-              disabled={generating || qr}
+              disabled={generating || qr !== null}
               icon={<RefreshCw size={14} />}
               className="hidden sm:inline-flex"
             >

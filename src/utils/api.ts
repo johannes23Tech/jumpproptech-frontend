@@ -398,24 +398,6 @@ export const api = {
     return handleResponse(res);
   },
 
-  // --- PUBLIC QR ONBOARDING (no session) ---
-  lookupOnboardingToken: async (token: string) => {
-    const res = await fetchWithNetworkError(
-      `${API_URL}/public/onboarding.php?token=${encodeURIComponent(token)}`,
-      { headers: { 'Content-Type': 'application/json' } },
-    );
-    return handleResponse(res);
-  },
-
-  submitTenantApplication: async (data: any) => {
-    const res = await fetchWithNetworkError(`${API_URL}/public/onboarding.php`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    return handleResponse(res);
-  },
-
   // --- TENANTS ---
   getTenants: async () => {
     const res = await fetchWithNetworkError(`${API_URL}/tenants.php`, { headers: getHeaders() });
