@@ -88,6 +88,7 @@ export default function Units() {
   const [qrError, setQrError] = useState('');
   const [qrDays, setQrDays] = useState('14');
   const [copied, setCopied] = useState(false);
+  const [unitSpecificQr, setUnitSpecificQr] = useState(false);
 
   const [collapsedProps, setCollapsedProps] = useState<Record<string, boolean>>({});
 
@@ -288,7 +289,11 @@ export default function Units() {
     setQrLoading(true);
     setQrError('');
     try {
-      const data = await api.generateUnitQr({ unit_id: qrUnit.id, expires_in_days: Number(qrDays) });
+      const data = await api.generateUnitQr({
+        unit_id: qrUnit.id,
+        expires_in_days: Number(qrDays),
+        route: unitSpecificQr ? 'apply-unit' : 'apply',
+      });
       setGeneratedQr(data as GeneratedQr);
       const tokens = await api.getUnitQrTokens(qrUnit.id);
       setQrTokens(Array.isArray(tokens) ? tokens : []);
@@ -703,6 +708,15 @@ export default function Units() {
                     <option value="30">30 days</option>
                     <option value="90">90 days</option>
                   </select>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={unitSpecificQr}
+                    onChange={(e) => setUnitSpecificQr(e.target.checked)}
+                    className="w-4 h-4 rounded border-gray-300 text-gold focus:ring-gold"
+                  />
+                  <span className="text-xs text-gray-600">Unit-specific page (photos + amenities)</span>
                 </label>
                 <button
                   type="button"

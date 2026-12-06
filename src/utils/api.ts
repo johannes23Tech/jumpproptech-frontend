@@ -273,7 +273,7 @@ export const api = {
     return handleResponse(res);
   },
 
-  generateUnitQr: async (data: { unit_id: number; expires_in_days?: number }) => {
+  generateUnitQr: async (data: { unit_id: number; expires_in_days?: number; route?: string }) => {
     const res = await fetchWithNetworkError(`${API_URL}/qr_tokens.php`, {
       method: 'POST',
       headers: getHeaders(),
@@ -369,6 +369,27 @@ export const api = {
   getContractForm: async (unitId: number) => {
     const res = await fetchWithNetworkError(`${API_URL}/public/contract_form.php?unit_id=${unitId}`, {
       headers: { 'Content-Type': 'application/json' },
+    });
+    return handleResponse(res);
+  },
+
+  // --- PUBLIC UNIT PAGE (scanned from individual unit QR) ---
+
+  getPublicUnit: async (token: string) => {
+    const res = await fetchWithNetworkError(
+      `${API_URL}/public/unit.php?token=${encodeURIComponent(token)}`,
+      { headers: { 'Content-Type': 'application/json' } },
+    );
+    return handleResponse(res);
+  },
+
+  // --- PUBLIC DIGITAL RENTAL APPLICATION ---
+
+  submitRentalApplication: async (data: any) => {
+    const res = await fetchWithNetworkError(`${API_URL}/public/application.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
     });
     return handleResponse(res);
   },

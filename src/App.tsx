@@ -54,6 +54,8 @@ const CardMachinePayment = lazy(() => import('./pages/CardMachinePayment'));
 const PublicAvailableUnits = lazy(() => import('./pages/PublicAvailableUnits'));
 const PublicViewingBooking = lazy(() => import('./pages/PublicViewingBooking'));
 const PublicContractForm = lazy(() => import('./pages/PublicContractForm'));
+const PublicUnitPage = lazy(() => import('./pages/PublicUnitPage'));
+const PublicRentalApplication = lazy(() => import('./pages/PublicRentalApplication'));
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
@@ -224,6 +226,10 @@ function AppRoutes() {
         <Route path="/apply-units" element={<PublicAvailableUnits />} />
         <Route path="/apply-viewing/:unitId" element={<PublicViewingBooking />} />
         <Route path="/apply-contract/:unitId" element={<PublicContractForm />} />
+        {/* Public individual unit QR page (unit-scoped). */}
+        <Route path="/apply-unit/:token" element={<PublicUnitPage />} />
+        {/* Public digital rental application (full form). */}
+        <Route path="/apply-application/:token" element={<PublicRentalApplication />} />
         
         {/* Role-based home dashboards */}
         <Route path="/manage" element={<ProtectedRoute>{isTenant ? <TenantDashboard /> : <StaffHomeDashboard />}</ProtectedRoute>} />
