@@ -373,6 +373,39 @@ export const api = {
     return handleResponse(res);
   },
 
+  // --- CONTRACT FORM MANAGEMENT (staff) ---
+
+  getContractForms: async (unitId?: number) => {
+    const url = unitId ? `${API_URL}/contract_forms.php?unit_id=${unitId}` : `${API_URL}/contract_forms.php`;
+    const res = await fetchWithNetworkError(url, { headers: getHeaders() });
+    return handleResponse(res);
+  },
+
+  upsertContractForm: async (data: {
+    unit_id: number;
+    google_form_url: string;
+    title?: string;
+    description?: string;
+    contract_reference?: string;
+    is_active?: boolean;
+  }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/contract_forms.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  revokeContractForm: async (id: number) => {
+    const res = await fetchWithNetworkError(`${API_URL}/contract_forms.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ action: 'revoke', id }),
+    });
+    return handleResponse(res);
+  },
+
   // --- TENANTS ---
 
   getApplications: async (status?: string) => {

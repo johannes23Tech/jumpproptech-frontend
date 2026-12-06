@@ -47,6 +47,8 @@ const DesignSystem = lazy(() => import('./pages/DesignSystem'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const Governance = lazy(() => import('./pages/Governance'));
 const MarketingQr = lazy(() => import('./pages/MarketingQr'));
+const ContractForms = lazy(() => import('./pages/ContractForms'));
+const CardMachinePayment = lazy(() => import('./pages/CardMachinePayment'));
 
 // Public onboarding (no session required)
 const PublicAvailableUnits = lazy(() => import('./pages/PublicAvailableUnits'));
@@ -243,6 +245,8 @@ function AppRoutes() {
         <Route path="/properties" element={<ProtectedRoute><OwnerRoute><PropertiesRoute><Properties /></PropertiesRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/units" element={<ProtectedRoute><OwnerRoute><UnitsRoute><Units /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/marketing-qr" element={<ProtectedRoute><OwnerRoute><UnitsRoute><MarketingQr /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+        <Route path="/contract-forms" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractForms /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+        <Route path="/card-machine-payment" element={<ProtectedRoute><OwnerRoute><UnitsRoute><CardMachinePayment /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/tenants" element={<ProtectedRoute><OwnerRoute><TenantsRoute><Tenants /></TenantsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/applications" element={<ProtectedRoute><OwnerRoute><ApplicationsRoute><Applications /></ApplicationsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/tenancy" element={<ProtectedRoute><OwnerRoute><TenancyRoute><Tenancy /></TenancyRoute></OwnerRoute></ProtectedRoute>} />
