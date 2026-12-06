@@ -44,7 +44,7 @@ const STATUS_STYLES: Record<Application['status'], string> = {
   rejected: 'bg-danger/10 text-danger border-danger/20',
 };
 
-const FILTERS = ['all', 'submitted', 'reviewing', 'approved', 'rejected'] as const;
+const FILTERS = ['all', 'submitted', 'reviewing', 'approved', 'rejected', 'corrections_requested'] as const;
 type Filter = (typeof FILTERS)[number];
 
 const localDate = (offsetMonths = 0): string => {
@@ -65,7 +65,7 @@ export default function Applications() {
   const [successMessage, setSuccessMessage] = useState('');
 
   const [selected, setSelected] = useState<Application | null>(null);
-  const [action, setAction] = useState<'approve' | 'reject' | null>(null);
+  const [action, setAction] = useState<'approve' | 'reject' | 'request_corrections' | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -74,6 +74,7 @@ export default function Applications() {
   const [deposit, setDeposit] = useState('');
   const [monthlyRent, setMonthlyRent] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
+  const [correctionsReason, setCorrectionsReason] = useState('');
 
   const fetchApplications = async (nextFilter: Filter = filter) => {
     setLoading(true);
@@ -93,11 +94,15 @@ export default function Applications() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
-  const openAction = (application: Application, nextAction: 'approve' | 'reject') => {
+  const openAction = (
+    application: Application,
+    nextAction: 'approve' | 'reject' | 'request_corrections'
+  ) => {
     setSelected(application);
     setAction(nextAction);
     setSubmitError('');
     setRejectionReason('');
+    setCorrectionsReason('');
     const rent = Number(application.unit_rent) || 0;
     setMonthlyRent(String(rent));
     setDeposit(String(rent));
@@ -109,6 +114,8 @@ export default function Applications() {
     setSelected(null);
     setAction(null);
     setSubmitError('');
+    setRejectionReason('');
+    setCorrectionsReason('');
   };
 
   const markReviewing = async (application: Application) => {
@@ -136,7 +143,14 @@ export default function Applications() {
           deposit: Number(deposit),
           monthly_rent: Number(monthlyRent),
         });
-        setSuccessMessage('Application approved. The tenant account is active.');
+        setSuccessMessage('Application approved. An activation invitation has been created for the tenant.');
+      } else if (action === 'request_corrections') {
+        await api.reviewApplication({
+          id: selected.id,
+          action: 'request_corrections',
+          corrections_reason: correctionsReason,
+        });
+        setSuccessMessage('Corrections requested. The applicant has been notified.');
       } else {
         await api.reviewApplication({
           id: selected.id,
@@ -155,7 +169,14 @@ export default function Applications() {
   };
 
   const counts = useMemo(() => {
-    const base = { all: applications.length, submitted: 0, reviewing: 0, approved: 0, rejected: 0 } as Record<Filter, number>;
+    const base = {
+      all: applications.length,
+      submitted: 0,
+      reviewing: 0,
+      approved: 0,
+      rejected: 0,
+      corrections_requested: 0,
+    } as Record<Filter, number>;
     for (const a of applications) base[a.status] = (base[a.status] || 0) + 1;
     return base;
   }, [applications]);
@@ -336,6 +357,13 @@ export default function Applications() {
                   >
                     <XCircle size={16} /> Reject
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => openAction(application, 'request_corrections')}
+                    className="inline-flex items-center gap-2 rounded-xl border border-blue/30 bg-blue/5 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue/10 transition-colors"
+                  >
+                    <Clock size={16} /> Request Corrections
+                  </button>
                 </div>
               )}
             </article>
@@ -346,7 +374,13 @@ export default function Applications() {
       <Modal
         isOpen={action !== null}
         onClose={closeAction}
-        title={action === 'approve' ? 'Approve application' : 'Reject application'}
+        title={
+          action === 'approve'
+            ? 'Approve application'
+            : action === 'reject'
+              ? 'Reject application'
+              : 'Request corrections'
+        }
         subtitle={selected ? `${selected.full_name} · Unit ${selected.unit_number}` : undefined}
       >
         <form
@@ -360,7 +394,7 @@ export default function Applications() {
             <>
               <div className="rounded-xl border border-gold/20 bg-gold/10 p-4 text-sm text-gray-700">
                 <p className="font-semibold text-black mb-1">What happens on approval</p>
-                <p>Approving creates the tenant account, tenancy record and first rent obligation. Please confirm lease and amounts are correct (ZAR).</p>
+                <p>Approving creates an activation invitation for the tenant. They will receive a secure link to register their account. Please confirm lease and amounts are correct (ZAR).</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block text-sm font-semibold">
@@ -411,6 +445,26 @@ export default function Applications() {
                 </label>
               </div>
             </>
+          ) : action === 'request_corrections' ? (
+            <>
+              <div className="rounded-xl border border-blue/20 bg-blue/5 p-4 text-sm text-gray-700">
+                <p className="font-semibold text-blue-700 mb-1">Provide correction details</p>
+                <p>The applicant will be notified and asked to update the specified fields before resubmitting.</p>
+              </div>
+              <label className="block text-sm font-semibold">
+                Corrections required
+                <textarea
+                  required
+                  minLength={3}
+                  maxLength={500}
+                  value={correctionsReason}
+                  onChange={(event) => setCorrectionsReason(event.target.value)}
+                  placeholder="e.g. Missing ID document, incorrect monthly rent, or employment details needed..."
+                  className="mt-2 h-32 w-full rounded-xl border border-gray-300 bg-white p-3 font-normal outline-none focus:border-gold focus:ring-2 focus:ring-gold/20"
+                />
+                <span className="mt-1 block text-xs text-gray-500 font-normal">{correctionsReason.length}/500 characters</span>
+              </label>
+            </>
           ) : (
             <>
               <div className="rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-gray-700">
@@ -444,10 +498,16 @@ export default function Applications() {
             </button>
             <SubmitButton
               loading={submitting}
-              loadingText={action === 'approve' ? 'Approving...' : 'Rejecting...'}
+              loadingText={
+                action === 'approve'
+                  ? 'Approving...'
+                  : action === 'request_corrections'
+                    ? 'Requesting corrections...'
+                    : 'Rejecting...'
+              }
               error={submitError}
             >
-              {action === 'approve' ? 'Approve and create tenant' : 'Reject application'}
+              {action === 'approve' ? 'Approve and send invitation' : action === 'request_corrections' ? 'Request corrections' : 'Reject application'}
             </SubmitButton>
           </div>
         </form>

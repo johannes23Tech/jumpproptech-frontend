@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { 
   LayoutDashboard, Building2, Key, Users, Wallet, LogOut, 
   FileText, MessageSquare, Wrench, CreditCard, UserCircle, 
-  Download, ShieldAlert, ShieldCheck, MoreHorizontal, ClipboardList, DollarSign, FileSignature, Palette, BarChart3, ClipboardCheck, QrCode
+  Download, ShieldAlert, ShieldCheck, MoreHorizontal, ClipboardList, DollarSign, FileSignature, Palette, BarChart3, ClipboardCheck, QrCode, Bell
 } from 'lucide-react';
 import InstallPWA from './InstallPWA';
 import CommandPalette from './CommandPalette'; 
@@ -48,6 +48,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     ...(hasPermission(user, 'qr.manage') ? [{ name: 'Marketing QR', path: '/marketing-qr', icon: QrCode }] : []),
     ...(hasPermission(user, 'contracts.manage') ? [{ name: 'Contract Forms', path: '/contract-forms', icon: FileText }] : []),
     ...(hasPermission(user, 'payments.record_cash') ? [{ name: 'Card Machine Payment', path: '/card-machine-payment', icon: Wallet }] : []),
+    ...(hasPermission(user, 'contracts.manage') ? [{ name: 'Contract Generator', path: '/contract-generator', icon: FileText }] : []),
+    ...(hasPermission(user, 'notifications.view') ? [{ name: 'Notifications', path: '/notifications', icon: Bell }] : []),
     ...(hasPermission(user, 'tenants.view') ? [{ name: 'Tenants', path: '/tenants', icon: Users }] : []),
     ...(hasPermission(user, 'applications.view') ? [{ name: 'Applications', path: '/applications', icon: ClipboardList }] : []),
     ...((hasPermission(user, 'leases.view') || hasPermission(user, 'deposits.view')) ? [{ name: 'Tenancy', path: '/tenancy', icon: FileText }] : []),
@@ -71,6 +73,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     ...(hasPermission(user, 'qr.manage') ? [{ name: 'Marketing QR', path: '/marketing-qr', icon: QrCode }] : []),
     ...(hasPermission(user, 'contracts.manage') ? [{ name: 'Contract Forms', path: '/contract-forms', icon: FileText }] : []),
     ...(hasPermission(user, 'payments.record_cash') ? [{ name: 'Card Machine Payment', path: '/card-machine-payment', icon: Wallet }] : []),
+    ...(hasPermission(user, 'contracts.manage') ? [{ name: 'Contract Generator', path: '/contract-generator', icon: FileText }] : []),
+    ...(hasPermission(user, 'notifications.view') ? [{ name: 'Notifications', path: '/notifications', icon: Bell }] : []),
     ...(hasPermission(user, 'tenants.view') ? [{ name: 'Tenants', path: '/tenants', icon: Users }] : []),
     ...(hasPermission(user, 'applications.view') ? [{ name: 'Applications', path: '/applications', icon: ClipboardList }] : []),
     ...((hasPermission(user, 'leases.view') || hasPermission(user, 'deposits.view')) ? [{ name: 'Tenancy', path: '/tenancy', icon: FileText }] : []),

@@ -56,6 +56,9 @@ const PublicViewingBooking = lazy(() => import('./pages/PublicViewingBooking'));
 const PublicContractForm = lazy(() => import('./pages/PublicContractForm'));
 const PublicUnitPage = lazy(() => import('./pages/PublicUnitPage'));
 const PublicRentalApplication = lazy(() => import('./pages/PublicRentalApplication'));
+const TenantInvitationActivation = lazy(() => import('./pages/TenantInvitationActivation'));
+const ContractGenerator = lazy(() => import('./pages/ContractGenerator'));
+const Notifications = lazy(() => import('./pages/Notifications'));
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
@@ -230,6 +233,8 @@ function AppRoutes() {
         <Route path="/apply-unit/:token" element={<PublicUnitPage />} />
         {/* Public digital rental application (full form). */}
         <Route path="/apply-application/:token" element={<PublicRentalApplication />} />
+        {/* Public tenant invitation activation (no session). */}
+        <Route path="/activate-invitation/:token" element={<TenantInvitationActivation />} />
         
         {/* Role-based home dashboards */}
         <Route path="/manage" element={<ProtectedRoute>{isTenant ? <TenantDashboard /> : <StaffHomeDashboard />}</ProtectedRoute>} />
@@ -253,6 +258,8 @@ function AppRoutes() {
         <Route path="/marketing-qr" element={<ProtectedRoute><OwnerRoute><UnitsRoute><MarketingQr /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/contract-forms" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractForms /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/card-machine-payment" element={<ProtectedRoute><OwnerRoute><UnitsRoute><CardMachinePayment /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+        <Route path="/contract-generator" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractGenerator /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+        <Route path="/notifications" element={<ProtectedRoute><OwnerRoute><UnitsRoute><Notifications /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/tenants" element={<ProtectedRoute><OwnerRoute><TenantsRoute><Tenants /></TenantsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/applications" element={<ProtectedRoute><OwnerRoute><ApplicationsRoute><Applications /></ApplicationsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/tenancy" element={<ProtectedRoute><OwnerRoute><TenancyRoute><Tenancy /></TenancyRoute></OwnerRoute></ProtectedRoute>} />

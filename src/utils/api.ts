@@ -437,8 +437,9 @@ export const api = {
 
   reviewApplication: async (data: {
     id: number;
-    action: 'review' | 'reject' | 'approve';
+    action: 'review' | 'reject' | 'approve' | 'request_corrections';
     rejection_reason?: string;
+    corrections_reason?: string;
     lease_start?: string;
     lease_end?: string;
     deposit?: number;
@@ -447,6 +448,74 @@ export const api = {
     const res = await fetchWithNetworkError(`${API_URL}/applications.php`, {
       method: 'POST',
       headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  // --- NOTIFICATIONS (Module 11) ---
+
+  getNotifications: async (unreadOnly?: boolean) => {
+    const url = unreadOnly
+      ? `${API_URL}/notifications.php?unread_only=1`
+      : `${API_URL}/notifications.php`;
+    const res = await fetchWithNetworkError(url, { headers: getHeaders() });
+    return handleResponse(res);
+  },
+
+  createNotification: async (data: {
+    type: string;
+    subject?: string;
+    message: string;
+    channel?: 'email' | 'whatsapp' | 'sms' | 'in_app';
+    user_id?: number;
+    email?: string;
+    phone?: string;
+  }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/notifications.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  markNotificationRead: async (id: number) => {
+    const res = await fetchWithNetworkError(`${API_URL}/notifications.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ action: 'mark_read', id }),
+    });
+    return handleResponse(res);
+  },
+
+  markAllNotificationsRead: async () => {
+    const res = await fetchWithNetworkError(`${API_URL}/notifications.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ action: 'mark_all_read' }),
+    });
+    return handleResponse(res);
+  },
+
+  // --- TENANT INVITATION (Module 6 - public, no session) ---
+
+  verifyInvitationToken: async (token: string) => {
+    const res = await fetchWithNetworkError(
+      `${API_URL}/public/invite.php?token=${encodeURIComponent(token)}`,
+      { headers: { 'Content-Type': 'application/json' } },
+    );
+    return handleResponse(res);
+  },
+
+  activateTenantAccount: async (data: {
+    token: string;
+    password: string;
+    confirm_password: string;
+  }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/public/invite.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
     return handleResponse(res);
