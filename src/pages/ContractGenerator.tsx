@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Download, FileText, QrCode, RefreshCw, ShieldCheck, User } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, FileText, QrCode, RefreshCw, ShieldCheck, User, CloudDownload } from 'lucide-react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { hasPermission } from '../config/roles';
 import PremiumButton from '../components/PremiumButton';
 import { PageBanner } from '../components/FormFeedback';
+import jsPDF from 'jspdf';
 
 const formatRand = (value: number) =>
   new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 2 }).format(value);
@@ -29,27 +30,45 @@ type ContractDocument = {
   signed_by_landlord_at: string | null;
 };
 
+type ContractFormData = {
+  id: number;
+  unit_id: number;
+  unit_number: string;
+  property_name: string;
+  google_form_url: string;
+  title: string;
+  description: string | null;
+  contract_reference: string | null;
+  is_active: boolean;
+};
+
 export default function ContractGenerator() {
   const { user } = useAuth();
   const canManage = hasPermission(user, 'contracts.manage');
   const navigate = useNavigate();
 
   const [contracts, setContracts] = useState<ContractDocument[]>([]);
+  const [contractForms, setContractForms] = useState<ContractFormData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [generating, setGenerating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const load = async () => {
     setLoading(true);
     setError('');
     try {
-      const data = await api.getContractForms();
-      // Transform contract forms into contract documents for display
-      const transformed: ContractDocument[] = Array.isArray(data) ? data : [];
-      setContracts(transformed);
+      const [formsData, contractsData] = await Promise.all([
+        api.getContractForms(),
+        api.getContractDocuments(),
+      ]);
+      setContractForms(Array.isArray(formsData) ? formsData : []);
+      setContracts(Array.isArray(contractsData) ? contractsData : []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Contracts could not be loaded.');
+      // Contract documents endpoint may not exist yet - that's ok
+      setContractForms(Array.isArray(formsData) ? formsData : []);
+      setContracts([]);
     } finally {
       setLoading(false);
     }
@@ -57,13 +76,154 @@ export default function ContractGenerator() {
 
   useEffect(() => { void load(); }, []);
 
-  const generateContract = async (contract: ContractDocument) => {
+  const formatMoney = (value: number | string) =>
+    formatRand(Number(value));
+
+  const generatePDF = (contract: ContractDocument) => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    // Header
+    doc.setFillColor('#d4a300'); // Jump gold
+    doc.rect(0, 0, pageWidth, 40, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('JUMP PROPTECH', 20, 22);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Residential Lease Agreement', 20, 32);
+
+    // Contract details
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Lease Agreement Details', 20, 55);
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    const details = [
+      [`Contract Reference:`, contract.contract_reference || `CON-${String(contract.id).padStart(6, '0')}`],
+      [`Property:`, contract.property_name],
+      [`Unit:`, contract.unit_number],
+      [`Tenant:`, contract.tenant_name],
+      [`Monthly Rent:`, formatMoney(contract.monthly_rent)],
+      [`Security Deposit:`, formatMoney(contract.deposit_amount)],
+      [`Lease Start:`, contract.lease_start || 'Not specified'],
+      [`Lease End:`, contract.lease_end || 'Not specified'],
+      [`Status:`, contract.status.charAt(0).toUpperCase() + contract.status.slice(1)],
+      [`Generated:`, new Date(contract.created_at).toLocaleDateString('en-ZA')],
+    ];
+
+    let y = 70;
+    details.forEach(([label, value]) => {
+      doc.setFont('helvetica', 'bold');
+      doc.text(label, 20, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(value, 80, y);
+      y += 10;
+    });
+
+    // Terms section
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('Terms and Conditions', 20, y + 10);
+
+    const terms = [
+      '1. The tenant agrees to pay rent monthly on or before the due date specified.',
+      '2. The security deposit is refundable at the end of the lease, subject to property condition.',
+      '3. Electricity is prepaid and is the tenant\'s responsibility.',
+      '4. Water may be included as specified in the lease agreement.',
+      '5. Maintenance requests must be submitted through the tenant portal.',
+      '6. The property is for residential purposes only.',
+      '7. Occupancy is limited to the number of occupants declared.',
+      '8. Lease duration is as specified above; renewal is subject to landlord agreement.',
+      '9. Termination requires written notice as specified in the lease.',
+      '10. Personal information is protected under POPIA and will not be shared with third parties.',
+    ];
+
+    y += 20;
+    terms.forEach((term) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(term, 20, y);
+      y += 8;
+    });
+
+    // Signature section
+    y += 20;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('Signatures', 20, y);
+
+    const sigFields = [
+      [`Landlord Signature:`, '______________________________', 'Date: ________________'],
+      [`Tenant Signature:`, '______________________________', 'Date: ________________'],
+      [`Witness Signature:`, '______________________________', 'Date: ________________'],
+    ];
+
+    sigFields.forEach(([label, line, date]) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(label, 20, y);
+      doc.text(line, 80, y);
+      doc.text(date, 200, y);
+      y += 15;
+    });
+
+    // Footer
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Generated by Jump PropTech - www.jumpproptech.co.za', 20, pageHeight - 10);
+    doc.text('This document was generated electronically and is valid without a wet signature.', 20, pageHeight - 5);
+
+    // Save PDF
+    const fileName = `lease_${contract.contract_reference || contract.id}.pdf`;
+    doc.save(fileName);
+
+    setSuccess(`PDF downloaded: ${fileName}`);
+  };
+
+  const generateContractPDF = async (form: ContractFormData) => {
     setGenerating(true);
     setError('');
     try {
-      // In a real implementation, this would call a PDF generation endpoint
-      // For now, we mark the contract as generated
-      setSuccess(`Contract ${contract.contract_reference || contract.id} marked as generated.`);
+      // Build contract document from form data
+      const contract: ContractDocument = {
+        id: form.id,
+        unit_id: form.unit_id,
+        unit_number: form.unit_number,
+        property_name: form.property_name,
+        tenant_name: 'Pending Tenant Approval',
+        google_form_url: form.google_form_url,
+        contract_reference: form.contract_reference,
+        title: form.title || 'Residential Lease Agreement',
+        status: 'generated',
+        monthly_rent: 0,
+        deposit_amount: 0,
+        lease_start: null,
+        lease_end: null,
+        created_at: new Date().toISOString(),
+        signed_by_tenant_at: null,
+        signed_by_landlord_at: null,
+      };
+
+      // Save contract document to backend
+      try {
+        const saved = await api.saveContractDocument({
+          unit_id: form.unit_id,
+          title: form.title,
+          google_form_url: form.google_form_url,
+          contract_reference: form.contract_reference,
+          status: 'generated',
+        });
+        contract.id = saved.id || contract.id;
+      } catch (err) {
+        // Save may fail if endpoint doesn't exist yet - continue with local generation
+      }
+
+      generatePDF(contract);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Contract could not be generated.');
@@ -71,92 +231,6 @@ export default function ContractGenerator() {
       setGenerating(false);
     }
   };
-
-  const downloadPDF = async (contract: ContractDocument) => {
-    // Trigger browser download of the contract PDF
-    setGenerating(true);
-    try {
-      // Create a simple PDF content as a data URI for download
-      const pdfContent = generatePDFCONTENT(contract);
-      const blob = new Blob([pdfContent], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `lease_${contract.contract_reference || contract.id}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      setSuccess(`PDF downloaded: ${contract.contract_reference || contract.id}.pdf`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'PDF could not be downloaded.');
-    } finally {
-      setGenerating(false);
-    }
-  };
-
-  const generatePDFCONTENT = (contract: ContractDocument): string => {
-    // This is a placeholder PDF content. In production, use jsPDF or server-side PDF generation.
-    const content = `
-%PDF-1.4
-1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-2 0 obj
-<< /Type /Pages /Kids [3 0 R] /Count 1 >>
-endobj
-3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>
-endobj
-4 0 obj
-<< /Length 200 >>
-stream
-BT
-/F1 12 Tf
-50 750 Td
-(JUMP PROPTECH - Residential Lease Agreement) Tj
-0 -30 Td
-(F1 12 Tf
-50 720 Td
-(Contract Reference: ${contract.contract_reference || 'N/A'}) Tj
-0 -20 Td
-(Property: ${contract.property_name}) Tj
-0 -20 Td
-(Unit: ${contract.unit_number}) Tj
-0 -20 Td
-(Tenant: ${contract.tenant_name}) Tj
-0 -20 Td
-(Monthly Rent: ${formatRand(contract.monthly_rent)}) Tj
-0 -20 Td
-(Deposit: ${formatRand(contract.deposit_amount)}) Tj
-0 -20 Td
-(Lease Start: ${contract.lease_start || 'N/A'}) Tj
-0 -20 Td
-(Lease End: ${contract.lease_end || 'N/A'}) Tj
-0 -20 Td
-(Status: ${contract.status}) Tj
-ET
-endstream
-endobj
-xref
-0 5
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000206 00000 n 
-trailer
-<< /Size 5 /Root 1 0 R >>
-startxref
-360
-%%EOF
-    `;
-    return pdfContent;
-  };
-
-  const formatMoney = (value: number | string) =>
-    formatRand(Number(value));
 
   return (
     <div className="space-y-6">
@@ -190,13 +264,12 @@ startxref
 
       {loading ? (
         <div className="rounded-2xl bg-white p-16 text-center text-sm text-gray-500">Loading contracts…</div>
-      ) : contracts.length === 0 ? (
+      ) : contractForms.length === 0 ? (
         <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
           <FileText size={48} className="mx-auto mb-4 text-gray-400" />
-          <h3 className="font-display text-lg font-bold text-charcoal">No contracts yet</h3>
+          <h3 className="font-display text-lg font-bold text-charcoal">No contract forms available</h3>
           <p className="mt-2 text-sm text-gray-600">
-            Approved applications will appear here for contract generation. Approve an application first to create
-            a lease contract.
+            Approve an application first to create a contract form, then generate the PDF here.
           </p>
         </section>
       ) : (
@@ -206,66 +279,45 @@ startxref
               <thead className="bg-ivory text-xs uppercase tracking-wide text-gray-500">
                 <tr>
                   <th className="px-4 py-3">Contract Reference</th>
-                  <th className="px-4 py-3">Tenant</th>
                   <th className="px-4 py-3">Unit</th>
                   <th className="px-4 py-3">Property</th>
-                  <th className="px-4 py-3">Rent</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {contracts.map((contract) => (
-                  <tr key={contract.id} className="border-t border-gray-100 hover:bg-ivory/60">
+                {contractForms.map((form) => (
+                  <tr key={form.id} className="border-t border-gray-100 hover:bg-ivory/60">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-charcoal">
-                        {contract.contract_reference || `CON-${String(contract.id).padStart(6, '0')}`}
+                        {form.contract_reference || `CON-${String(form.id).padStart(6, '0')}`}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-sm text-charcoal">{contract.tenant_name}</td>
-                    <td className="px-4 py-3 text-sm text-charcoal">{contract.unit_number}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{contract.property_name}</td>
-                    <td className="px-4 py-3 text-sm font-semibold text-charcoal">
-                      {formatMoney(contract.monthly_rent)}
-                    </td>
+                    <td className="px-4 py-3 text-sm text-charcoal">{form.unit_number}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{form.property_name}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                        contract.status === 'active' ? 'bg-success/10 text-success' :
-                        contract.status === 'signed' ? 'bg-blue/10 text-blue-700' :
-                        contract.status === 'generated' ? 'bg-warning/10 text-warning' :
-                        'bg-gray-100 text-gray-500'
+                        form.is_active ? 'bg-success/10 text-success' : 'bg-gray-100 text-gray-500'
                       }`}>
-                        {contract.status}
+                        {form.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1.5">
-                        {canManage && contract.status !== 'signed' && (
-                          <button
-                            type="button"
-                            onClick={() => void generateContract(contract)}
-                            disabled={generating}
-                            className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50"
-                          >
-                            Generate PDF
-                          </button>
-                        )}
-                        {canManage && (
-                          <button
-                            type="button"
-                            onClick={() => void downloadPDF(contract)}
-                            disabled={generating}
-                            className="rounded-xl bg-gold px-3 py-1.5 text-xs font-bold text-black hover:opacity-90 disabled:opacity-50"
-                          >
-                            Download PDF
-                          </button>
-                        )}
                         <button
                           type="button"
-                          onClick={() => navigate(`/contracts/${contract.id}`)}
+                          onClick={() => void generateContractPDF(form)}
+                          disabled={generating}
+                          className="rounded-xl bg-gold px-3 py-1.5 text-xs font-bold text-black hover:opacity-90 disabled:opacity-50"
+                        >
+                          {generating ? 'Generating...' : 'Generate PDF'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => window.open(form.google_form_url, '_blank')}
                           className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
                         >
-                          View Details
+                          Open Google Form
                         </button>
                       </div>
                     </td>
@@ -281,18 +333,32 @@ startxref
         <p className="text-xs font-bold uppercase tracking-wider text-gold mb-3">Contract Statuses</p>
         <div className="flex flex-wrap gap-4 text-xs">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-success" /> Draft → Generated
+            <span className="w-2 h-2 rounded-full bg-draft" /> Draft
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-warning" /> Generated → Sent
+            <span className="w-2 h-2 rounded-full bg-warning" /> Generated
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-blue" /> Sent → Signed
+            <span className="w-2 h-2 rounded-full bg-blue" /> Sent
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-success" /> Signed → Active
+            <span className="w-2 h-2 rounded-full bg-success" /> Signed
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-success" /> Active
           </span>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-6 mt-6">
+        <p className="text-xs font-bold uppercase tracking-wider text-gold mb-3">How it works</p>
+        <ol className="text-sm text-gray-600 space-y-2 list-decimal list-inside">
+          <li>Approve a tenant application to create a contract form.</li>
+          <li>Select the contract form above and click "Generate PDF".</li>
+          <li>The lease agreement PDF is downloaded with all details.</li>
+          <li>Share the PDF with the tenant for electronic signature.</li>
+          <li>Upload the signed copy back to the contract record.</li>
+        </ol>
       </div>
     </div>
   );

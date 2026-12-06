@@ -427,6 +427,33 @@ export const api = {
     return handleResponse(res);
   },
 
+  // --- CONTRACT DOCUMENTS (PDF storage) ---
+
+  getContractDocuments: async () => {
+    const res = await fetchWithNetworkError(`${API_URL}/contract_documents.php`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  saveContractDocument: async (data: {
+    unit_id: number;
+    application_id?: number;
+    lease_contract_id?: number;
+    title?: string;
+    google_form_url?: string;
+    contract_reference?: string;
+    status?: string;
+    document_url?: string;
+  }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/contract_documents.php`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
   // --- TENANTS ---
 
   getApplications: async (status?: string) => {
