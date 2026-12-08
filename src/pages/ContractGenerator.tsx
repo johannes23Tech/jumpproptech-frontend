@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Download, FileText, QrCode, RefreshCw, ShieldCheck, User, CloudDownload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, FileText, QrCode, RefreshCw, ShieldCheck, User } from 'lucide-react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { hasPermission } from '../config/roles';

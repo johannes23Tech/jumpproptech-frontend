@@ -252,7 +252,7 @@ export default function Login() {
               <label>
                 <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} />
                 <span>
-                  I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline font-semibold">Terms of Service</Link>, <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline font-semibold">Privacy Policy</Link>, Fair House Rules, and authorize automatic rent disclosures as required by POPIA.
+                  I agree to the Terms of Service, Privacy Policy, Fair House Rules, and authorize automatic rent disclosures as required by POPIA.
                 </span>
               </label>
               {errors.agreeTerms && <small className="legacy-error">{errors.agreeTerms}</small>}
