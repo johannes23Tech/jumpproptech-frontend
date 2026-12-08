@@ -1366,5 +1366,21 @@ export const api = {
       localStorage.removeItem('user');
       return null;
     }
-  }
+  },
+
+  // --- CHATBOT (Intelligent Assistant) ---
+  sendChatMessage: async (data: {
+    message: string;
+    channel?: 'web' | 'whatsapp' | 'sms';
+    user_id?: number;
+    email?: string;
+  }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/chatbot.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      ...(localStorage.getItem('token') ? { 'Authorization': `Bearer ${localStorage.getItem('token')}` } : {}),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
 };

@@ -59,6 +59,7 @@ const PublicRentalApplication = lazy(() => import('./pages/PublicRentalApplicati
 const TenantInvitationActivation = lazy(() => import('./pages/TenantInvitationActivation'));
 const ContractGenerator = lazy(() => import('./pages/ContractGenerator'));
 const Notifications = lazy(() => import('./pages/Notifications'));
+const ChatBot = lazy(() => import('./pages/ChatBot'));
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
@@ -260,6 +261,7 @@ function AppRoutes() {
         <Route path="/card-machine-payment" element={<ProtectedRoute><OwnerRoute><UnitsRoute><CardMachinePayment /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/contract-generator" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractGenerator /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><OwnerRoute><UnitsRoute><Notifications /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+        <Route path="/chatbot" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ChatBot /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/tenants" element={<ProtectedRoute><OwnerRoute><TenantsRoute><Tenants /></TenantsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/applications" element={<ProtectedRoute><OwnerRoute><ApplicationsRoute><Applications /></ApplicationsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/tenancy" element={<ProtectedRoute><OwnerRoute><TenancyRoute><Tenancy /></TenancyRoute></OwnerRoute></ProtectedRoute>} />
