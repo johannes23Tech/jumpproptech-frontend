@@ -1011,6 +1011,16 @@ export const api = {
     return handleResponse(res);
   },
 
+  // --- BILLING PERIODS (server-side period state) ---
+
+  getBillingPeriods: async (tenantId?: number) => {
+    const url = tenantId !== undefined
+      ? `${API_URL}/billing/periods.php?tenant_id=${tenantId}`
+      : `${API_URL}/billing/periods.php`;
+    const res = await fetchWithNetworkError(url, { headers: getHeaders() });
+    return handleResponse(res);
+  },
+
   // --- STAFF MANAGEMENT ---
   getStaff: async () => {
     const res = await fetchWithNetworkError(`${API_URL}/staff.php`, { headers: getHeaders() });
