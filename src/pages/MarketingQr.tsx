@@ -4,7 +4,6 @@ import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { hasPermission } from '../config/roles';
 import PremiumButton from '../components/PremiumButton';
-import Modal from '../components/Modal';
 import { QRCodeSVG } from 'qrcode.react';
 
 type MarketingQr = {
@@ -177,33 +176,6 @@ export default function MarketingQr() {
         </section>
       )}
 
-      <Modal
-        isOpen={qr !== null && canManage}
-        onClose={() => {}}
-        title="Marketing QR code details"
-        subtitle={qr ? `Generated ${new Date(qr.created_at).toLocaleDateString('en-ZA')}` : undefined}
-      >
-        <div className="space-y-3 text-sm text-gray-600">
-          <div className="flex justify-between border-b border-gray-100 pb-2">
-            <span>Link</span>
-            <span className="font-semibold text-charcoal truncate max-w-xs">{qr?.url}</span>
-          </div>
-          <div className="flex justify-between border-b border-gray-100 pb-2">
-            <span>Status</span>
-            <span className={`font-semibold ${qr?.is_active ? 'text-success' : 'text-gray-500'}`}>
-              {qr?.is_active ? 'Active' : 'Inactive'}
-            </span>
-          </div>
-          <div className="flex justify-between border-b border-gray-100 pb-2">
-            <span>Expires</span>
-            <span className="font-semibold text-charcoal">{qr?.expires_at ? new Date(qr.expires_at).toLocaleString('en-ZA') : 'Never'}</span>
-          </div>
-          <div className="flex justify-between border-b border-gray-100 pb-2">
-            <span>Purpose</span>
-            <span className="font-semibold text-charcoal">Poster / billboard marketing — available units</span>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }

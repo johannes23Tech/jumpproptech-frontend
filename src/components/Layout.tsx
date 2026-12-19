@@ -59,7 +59,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     ...(hasPermission(user, 'maintenance.view') ? [{ name: 'Maintenance', path: '/maintenance', icon: Wrench }] : []),
     ...(hasPermission(user, 'budgets.view') ? [{ name: 'Budgets', path: '/budgets', icon: DollarSign }] : []),
     ...(hasPermission(user, 'reports.view') ? [{ name: 'Analytics', path: '/analytics', icon: BarChart3 }] : []),
-    ...((hasPermission(user, 'messages.view') || hasPermission(user, 'flux.use')) ? [{ name: 'Messages', path: '/messages', icon: MessageSquare }] : []),
+    ...((hasPermission(user, 'messages.view') || hasPermission(user, 'flux.use')) ? [{ name: 'AI Assistant', path: '/messages', icon: MessageSquare }] : []),
     ...(hasPermission(user, 'staff.manage') ? [{ name: 'Staff', path: '/staff', icon: Users }] : []),
     { name: 'Governance', path: '/governance', icon: ClipboardCheck },
     { name: 'Design System', path: '/design-system', icon: Palette },
@@ -85,7 +85,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     ...(hasPermission(user, 'maintenance.view') ? [{ name: 'Maintenance', path: '/maintenance', icon: Wrench }] : []),
     ...(hasPermission(user, 'budgets.view') ? [{ name: 'Budgets', path: '/budgets', icon: DollarSign }] : []),
     ...(hasPermission(user, 'reports.view') ? [{ name: 'Analytics', path: '/analytics', icon: BarChart3 }] : []),
-    ...((hasPermission(user, 'messages.view') || hasPermission(user, 'flux.use')) ? [{ name: 'Messages', path: '/messages', icon: MessageSquare }] : []),
+    ...((hasPermission(user, 'messages.view') || hasPermission(user, 'flux.use')) ? [{ name: 'AI Assistant', path: '/messages', icon: MessageSquare }] : []),
     ...(hasPermission(user, 'staff.manage') ? [{ name: 'Staff', path: '/staff', icon: Users }] : []),
     { name: 'Security', path: '/security', icon: ShieldCheck },
   ];
@@ -95,7 +95,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Home', path: '/tenant-dashboard', icon: LayoutDashboard },
     { name: 'Payments', path: '/payments', icon: CreditCard },
     { name: 'Maintenance', path: '/maintenance', icon: Wrench },
-    { name: 'Messages', path: '/messages', icon: MessageSquare },
+    { name: 'AI Assistant', path: '/messages', icon: MessageSquare },
     { name: 'Profile', path: '/profile', icon: UserCircle },
   ];
 

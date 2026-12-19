@@ -52,6 +52,7 @@ type RentRecord = {
   property_name?: string;
   periodKey?: string;
   periodState?: string;
+  eft_upload_allowed?: boolean;
 };
 
 type ReceiptRecord = {
@@ -120,7 +121,8 @@ const effectiveStatus = (record: RentRecord): RentStatus => record.effective_sta
 
 const canSubmitProof = (record: RentRecord): boolean => {
   const status = effectiveStatus(record);
-  return status === 'Pending' || status === 'Overdue' || status === 'Rejected' || status === 'Reversed';
+  return record.eft_upload_allowed === true
+    && (status === 'Pending' || status === 'Overdue' || status === 'Rejected' || status === 'Reversed');
 };
 
 export default function TenantPayments() {
@@ -373,7 +375,7 @@ export default function TenantPayments() {
                             View Receipt
                           </button>
                         )}
-                        {(period.state === 'CURRENT' || period.state === 'CURRENT_GRACE') && record && canSubmitProof(record) && (
+                        {record && canSubmitProof(record) && (
                           <button
                             onClick={() => openProofModal(record)}
                             className="w-full py-1.5 px-2 rounded-lg bg-gold text-black text-xs font-bold hover:opacity-90 transition-opacity"

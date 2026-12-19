@@ -219,8 +219,36 @@ export const api = {
 
   // --- UNITS / ROOMS ---
   getUnits: async () => {
-    const res = await fetchWithNetworkError(`${API_URL}/units.php`, { headers: getHeaders() });
-    return handleResponse(res);
+    const fetchPage = async (page: number, limit?: number) => {
+      const params = new URLSearchParams({ page: String(page) });
+      if (limit !== undefined) params.set('limit', String(limit));
+      const res = await fetchWithNetworkError(`${API_URL}/units.php?${params.toString()}`, { headers: getHeaders() });
+      return handleResponse(res);
+    };
+
+    const firstPage = await fetchPage(1);
+    if (Array.isArray(firstPage)) return firstPage;
+    if (!firstPage || !Array.isArray(firstPage.units)) {
+      throw new Error('The units service returned an unexpected response.');
+    }
+
+    const units = [...firstPage.units];
+    const total = Number(firstPage.total);
+    const limit = Number(firstPage.limit);
+    if (!Number.isInteger(total) || total < 0 || !Number.isInteger(limit) || limit < 1) {
+      throw new Error('The units service returned invalid pagination details.');
+    }
+
+    const pageCount = Math.ceil(total / limit);
+    for (let page = 2; page <= pageCount; page += 1) {
+      const response = await fetchPage(page, limit);
+      if (!response || !Array.isArray(response.units)) {
+        throw new Error('The units service returned an unexpected response.');
+      }
+      units.push(...response.units);
+    }
+
+    return units;
   },
 
   createUnit: async (unitData: any) => {
@@ -1090,12 +1118,21 @@ export const api = {
     return handleResponse(res);
   },
 
-  askFaqBot: async (question: string): Promise<{ faq_id: string | null, answer: string }> => {
+  askFaqBot: async (question: string): Promise<{
+    faq_id: string | null;
+    answer: string;
+    assistance?: { status: 'queued'; request_id: number };
+  }> => {
     const res = await fetchWithNetworkError(`${API_URL}/faq_bot.php`, {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({ question }),
     });
+    return handleResponse(res);
+  },
+
+  getFaqAssistanceQueue: async (): Promise<{ requests: { id: number; user_id: number; question: string; created_at: string }[] }> => {
+    const res = await fetchWithNetworkError(`${API_URL}/faq_bot.php?view=assistance_queue`, { headers: getHeaders() });
     return handleResponse(res);
   },
 

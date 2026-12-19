@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
+import { hasPermission } from '../config/roles';
 import {
   Menu,
   Plus,
@@ -37,6 +38,18 @@ interface Conversation {
   isLocal?: boolean;
   messages?: ChatMessage[];
   messagesLoaded?: boolean;
+}
+
+interface FaqQuestion {
+  id: string;
+  question: string;
+}
+
+interface AssistanceRequest {
+  id: number;
+  user_id: number;
+  question: string;
+  created_at: string;
 }
 
 const WELCOME_TEXT = `Welcome to JUMP FLUX AI.
@@ -142,6 +155,7 @@ function mapServerConversation(c: any): Conversation {
 
 export default function Messages() {
   const { user } = useAuth();
+  const canViewAssistanceQueue = hasPermission(user, 'messages.view');
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | number | null>(null);
   const [input, setInput] = useState('');
@@ -154,6 +168,8 @@ export default function Messages() {
   const [copiedId, setCopiedId] = useState<string | number | null>(null);
   const [capturedId, setCapturedId] = useState<string | number | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [faqQuestions, setFaqQuestions] = useState<FaqQuestion[]>([]);
+  const [assistanceQueue, setAssistanceQueue] = useState<AssistanceRequest[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -168,12 +184,18 @@ export default function Messages() {
     let alive = true;
     (async () => {
       try {
-        const [st, convRes] = await Promise.all([
+        const [st, convRes, faqRes, queueRes] = await Promise.all([
           api.getFluxStatus().catch(() => null),
           api.getFluxConversations().catch(() => ({ conversations: [] })),
+          api.getFaqBotQuestions().catch(() => ({ faqs: [] })),
+          canViewAssistanceQueue
+            ? api.getFaqAssistanceQueue().catch(() => ({ requests: [] }))
+            : Promise.resolve({ requests: [] }),
         ]);
         if (!alive) return;
         if (st) setStatus(st);
+        setFaqQuestions(Array.isArray(faqRes?.faqs) ? faqRes.faqs : []);
+        setAssistanceQueue(Array.isArray(queueRes?.requests) ? queueRes.requests : []);
         const list = Array.isArray(convRes?.conversations) ? convRes.conversations.map(mapServerConversation) : [];
         setConversations(list);
         if (list.length > 0) {
@@ -550,6 +572,24 @@ export default function Messages() {
                   <div className="flux-welcome__eyebrow">AI Property Management Assistant · Jump PropTech</div>
                   <h1 className="flux-welcome__title">Intelligence in Motion</h1>
                   <p className="flux-welcome__text">{WELCOME_TEXT}</p>
+                  {faqQuestions.length > 0 && (
+                    <div className="flux-ui" aria-label="Frequently asked questions">
+                      <div className="flux-ui__label">Quick FAQs</div>
+                      <div className="flux-ui__choices">
+                        {faqQuestions.map((faq) => (
+                          <button
+                            key={faq.id}
+                            type="button"
+                            className="flux-ui__choice"
+                            disabled={isProcessing || initialLoading}
+                            onClick={() => void sendMessage(faq.question)}
+                          >
+                            {faq.question}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 (active?.messages || []).map((msg, idx, arr) => {
@@ -610,6 +650,19 @@ export default function Messages() {
                                   </button>
                                 ))}
                               </div>
+                            )}
+
+                            {canViewAssistanceQueue && assistanceQueue.length > 0 && (
+                              <section className="flux-notice" aria-label="Pending FAQ assistance requests">
+                                <strong>Pending assistance requests ({assistanceQueue.length})</strong>
+                                <ul>
+                                  {assistanceQueue.slice(0, 5).map((request) => (
+                                    <li key={request.id}>
+                                      #{request.id} · User {request.user_id}: {request.question}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </section>
                             )}
                           </div>
                         )}
