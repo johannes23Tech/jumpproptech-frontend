@@ -5,6 +5,8 @@ import { PageBanner, SubmitButton } from '../components/FormFeedback';
 
 export default function TenantMaintenance() {
   const [tickets, setTickets] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // Form State
@@ -19,11 +21,19 @@ export default function TenantMaintenance() {
   const [successMessage, setSuccessMessage] = useState('');
 
   const fetchTickets = async () => {
-    const res = await api.getMaintenanceData();
-    setTickets(res.tickets);
+    try {
+      const res = await api.getMaintenanceData();
+      setTickets(Array.isArray(res?.tickets) ? res.tickets : []);
+      setLoadError('');
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Maintenance tickets could not be loaded.');
+      throw err;
+    }
   };
 
-  useEffect(() => { fetchTickets(); }, []);
+  useEffect(() => {
+    void fetchTickets().catch(() => undefined).finally(() => setLoading(false));
+  }, []);
 
   // UPDATED: Upload to Cloudinary instead of Base64
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,7 +67,7 @@ export default function TenantMaintenance() {
       setDescription('');
       setPhoto('');
       setSuccessMessage('Maintenance request submitted successfully.');
-      void fetchTickets().catch((err) => console.error('Maintenance request saved but tickets could not be refreshed.', err));
+      void fetchTickets().catch(() => undefined);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'The maintenance request could not be submitted. Please try again.');
     } finally {
@@ -68,6 +78,7 @@ export default function TenantMaintenance() {
   return (
     <div className="space-y-6">
       {successMessage && <PageBanner message={successMessage} onDismiss={() => setSuccessMessage('')} />}
+      {loadError && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">{loadError}</p>}
       <div className="flex justify-between items-center">
         <h2 className="font-display text-xl font-bold">My Maintenance Tickets</h2>
         <button onClick={() => { setSubmitError(''); setPhotoError(''); setSuccessMessage(''); setIsModalOpen(true); }} className="bg-gold text-black px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:opacity-90">
@@ -76,7 +87,9 @@ export default function TenantMaintenance() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {tickets.length === 0 ? (
+        {loading ? (
+          <div className="col-span-full bg-white p-8 rounded-xl border border-gray-200 text-center text-gray-500">Loading maintenance tickets…</div>
+        ) : tickets.length === 0 ? (
           <div className="col-span-full bg-white p-8 rounded-xl border border-gray-200 text-center">
             <Wrench size={40} className="mx-auto text-gray-300 mb-2" />
             <p className="text-gray-500">No maintenance issues reported.</p>

@@ -1,6 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { api } from '../utils/api';
-import { Wrench, Users, DollarSign, FileText, CheckCircle, Plus, ShieldCheck, X, Clock } from 'lucide-react';
+import { Wrench, Users, DollarSign, FileText, CheckCircle, Plus, ShieldCheck, X, Clock, RefreshCw } from 'lucide-react';
 import PremiumButton from '../components/PremiumButton';
 import TiltCard from '../components/TiltCard';
 import { PageBanner, SubmitButton } from '../components/FormFeedback';
@@ -53,6 +53,7 @@ export default function LandlordMaintenance() {
   const [financeData, setFinanceData] = useState<{ expenses: Expense[], total_rent: number }>({ expenses: [], total_rent: 0 });
   const [properties, setProperties] = useState<any[]>([]);
   const [suppliers, setSuppliers] = useState<any[]>([]);
+  const [loadError, setLoadError] = useState('');
 
   const [isContractorModalOpen, setIsContractorModalOpen] = useState(false);
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
@@ -102,6 +103,7 @@ export default function LandlordMaintenance() {
   const [assignSeverity, setAssignSeverity] = useState('Routine');
 
   const fetchData = async () => {
+    setLoadError('');
     try {
       const [maintRes, finRes, propRes, supRes] = await Promise.all([
         api.getMaintenanceData(),
@@ -115,7 +117,7 @@ export default function LandlordMaintenance() {
       setSuppliers(supRes);
       if (propRes.length > 0) setExpProperty(propRes[0].id.toString());
     } catch (err) {
-      console.error(err);
+      setLoadError(err instanceof Error ? err.message : 'Maintenance and finance data could not be loaded.');
     }
   };
 
@@ -304,6 +306,7 @@ export default function LandlordMaintenance() {
     <div className="space-y-6 animate-fade-in">
       {successMessage && <PageBanner message={successMessage} onDismiss={() => setSuccessMessage('')} />}
       {submitError && <PageBanner message={submitError} onDismiss={() => setSubmitError('')} />}
+      {loadError && <div role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-sm text-danger">{loadError}</div>}
       <h2 className="font-display text-2xl font-bold">Maintenance & Finance Hub</h2>
 
       <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
@@ -325,7 +328,7 @@ export default function LandlordMaintenance() {
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="font-display text-lg font-bold">Work Orders</h3>
-              <PremiumButton onClick={() => setActiveTab('tickets')} icon={<Plus size={14} />} size="sm">
+              <PremiumButton onClick={() => void fetchData()} icon={<RefreshCw size={14} />} size="sm">
                 Refresh
               </PremiumButton>
             </div>

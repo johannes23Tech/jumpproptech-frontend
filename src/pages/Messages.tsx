@@ -348,6 +348,16 @@ export default function Messages() {
     }
   };
 
+  const refreshAssistanceQueue = async () => {
+    if (!canViewAssistanceQueue) return;
+    try {
+      const result = await api.getFaqAssistanceQueue();
+      setAssistanceQueue(Array.isArray(result?.requests) ? result.requests : []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load assistance requests.');
+    }
+  };
+
   const sendMessage = async (raw: string) => {
     const question = raw.trim();
     if (!question || !active || isProcessing) return;
@@ -408,6 +418,7 @@ export default function Messages() {
       });
 
       if (serverConv) setActiveId(serverConv.id);
+      if (canViewAssistanceQueue) void refreshAssistanceQueue();
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Could not send message. Please try again.';
       setError(msg);
@@ -652,18 +663,6 @@ export default function Messages() {
                               </div>
                             )}
 
-                            {canViewAssistanceQueue && assistanceQueue.length > 0 && (
-                              <section className="flux-notice" aria-label="Pending FAQ assistance requests">
-                                <strong>Pending assistance requests ({assistanceQueue.length})</strong>
-                                <ul>
-                                  {assistanceQueue.slice(0, 5).map((request) => (
-                                    <li key={request.id}>
-                                      #{request.id} · User {request.user_id}: {request.question}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </section>
-                            )}
                           </div>
                         )}
 
@@ -721,6 +720,24 @@ export default function Messages() {
                 </div>
               )}
             </div>
+
+            {canViewAssistanceQueue && assistanceQueue.length > 0 && (
+              <section className="flux-notice" aria-label="Pending FAQ assistance requests">
+                <div className="flex items-center justify-between gap-3">
+                  <strong>Pending assistance requests ({assistanceQueue.length})</strong>
+                  <button type="button" className="flux-mini-btn" onClick={() => void refreshAssistanceQueue()}>
+                    Refresh
+                  </button>
+                </div>
+                <ul>
+                  {assistanceQueue.slice(0, 5).map((request) => (
+                    <li key={request.id}>
+                      #{request.id} · User {request.user_id}: {request.question}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {error && <div className="flux-notice flux-notice--error" role="alert"><AlertCircle size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />{error}</div>}
             {notice && <div className="flux-notice" role="status">{notice}</div>}
