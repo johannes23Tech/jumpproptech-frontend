@@ -9,6 +9,7 @@ import { effectiveStaffRole, hasPermission, isAdministratorUser, isSuperAdminUse
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import VerifyEmailOtp from './pages/VerifyEmailOtp';
 import Layout from './components/Layout';
 
 // LAZY LOAD PAGES (Code Splitting)
@@ -223,6 +224,7 @@ function AppRoutes() {
         <Route path="/paywall" element={<Navigate to="/" replace />} />
         <Route path="/login" element={user ? <Navigate to={signedInHome} replace /> : <Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/verify-email-otp" element={<VerifyEmailOtp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         {/* Public, unit-scoped QR onboarding. Never requires a session. */}
         <Route path="/apply/:token" element={<Onboarding />} />

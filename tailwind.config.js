@@ -7,11 +7,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        black: '#0A0A0A',
+        black: '#171717',
         charcoal: '#171717',
-        gold: '#C5A059',
+        gold: '#C5A46D',
         'gold-light': '#D9BD83',
-        ivory: '#FAF7F2',
+        ivory: '#F8F6F1',
         'ivory-dark': '#F2ECE1',
         success: '#2E7D32',
         warning: '#B26A00',

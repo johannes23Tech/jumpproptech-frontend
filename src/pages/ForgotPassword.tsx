@@ -13,7 +13,7 @@ export default function ForgotPassword() {
     setLoading(true);
     setError('');
     setMessage('');
-    
+
     try {
       const res = await api.forgotPassword(email);
       setMessage(res.message);
@@ -25,34 +25,41 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-charcoal rounded-3xl p-8 border border-gray-800 shadow-2xl">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gold flex items-center justify-center font-bold text-black text-xl">JL</div>
-          <div>
-            <h1 className="text-xl text-ivory font-display font-semibold">Jump PropTech</h1>
+    <div>
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <div className="auth-header">
+            <div className="brand">
+              <div className="brand-mark">J</div>
+              <div className="brand-name">JUMP<span>PROPTECH</span></div>
+              <div className="brand-tagline">Property Management, Elevated.</div>
+            </div>
+            <h1 className="auth-title">Forgot password?</h1>
+            <p className="auth-subtitle">Enter your email address and we will send you a secure password reset link.</p>
           </div>
-        </div>
 
-        <h2 className="font-display text-2xl text-ivory mb-2">Reset Password</h2>
-        <p className="text-sm text-gray-400 mb-6">Enter your email address and we'll send you a secure link to reset your password.</p>
+          {error && <div className="toast toast--error">{error}</div>}
+          {message && <div className="toast toast--success">{message}</div>}
 
-        {error && <div className="bg-danger/20 border-l-4 border-danger text-red-200 p-3 rounded text-sm mb-6">{error}</div>}
-        {message && <div className="bg-success/20 border-l-4 border-success text-green-200 p-3 rounded text-sm mb-6">{message}</div>}
+          <form onSubmit={handleSubmit}>
+            <div className="field">
+              <label className="field-label" htmlFor="forgot-email">Email address</label>
+              <input
+                type="email"
+                id="forgot-email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+            </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-gray-400 uppercase mb-1">Email Address</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-ivory focus:border-gold outline-none" />
-          </div>
-          
-          <button type="submit" disabled={loading} className="w-full bg-gold text-black font-bold py-3 rounded-lg mt-4 hover:opacity-90 disabled:opacity-50">
-            {loading ? 'Sending...' : 'Send Reset Link'}
-          </button>
-        </form>
+            <button type="submit" disabled={loading} className="btn btn-primary">
+              {loading ? 'Sending...' : 'Send reset link'}
+            </button>
+          </form>
 
-        <div className="mt-6 text-center text-sm text-gray-400">
-          Remember your password? <Link to="/login" className="text-gold font-semibold hover:underline">Sign In</Link>
+          <p className="cta-row">Remember your password? <Link to="/login" className="link link-strong">Sign in</Link></p>
         </div>
       </div>
     </div>

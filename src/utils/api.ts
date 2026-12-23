@@ -154,6 +154,25 @@ export const api = {
     return handleResponse(res);
   },
 
+  // --- EMAIL VERIFICATION OTP (6-digit code) ---
+  sendEmailOtp: async (email: string) => {
+    const res = await fetchWithNetworkError(`${API_URL}/auth/send-email-otp.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    return handleResponse(res);
+  },
+
+  verifyEmailOtp: async (data: { email: string; code: string }) => {
+    const res = await fetchWithNetworkError(`${API_URL}/auth/verify-email-otp.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
   changePassword: async (data: { currentPassword: string, newPassword: string }) => {
     const res = await fetchWithNetworkError(`${API_URL}/auth/change_password.php`, {
       method: 'POST',
