@@ -433,7 +433,7 @@ export default function LandlordMaintenance() {
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="font-display text-lg font-bold">Approved Suppliers</h3>
-              <PremiumButton onClick={() => { setSubmitError(''); setSuccessMessage(''); setSName(''); setSTrade(''); setSContact(''); setSPhone(''); setSEmail(''); setIsContractorModalOpen(true); }} icon={<Plus size={14} />} size="sm">
+              <PremiumButton onClick={() => { setSubmitError(''); setSuccessMessage(''); setSName(''); setSTrade(''); setSContact(''); setSPhone(''); setSEmail(''); setAssignTicketId(null); setIsContractorModalOpen(true); }} icon={<Plus size={14} />} size="sm">
                 Add Supplier
               </PremiumButton>
             </div>
@@ -561,7 +561,7 @@ export default function LandlordMaintenance() {
       </div>
 
       {/* Assign Technician Modal */}
-      {isContractorModalOpen && (
+      {isContractorModalOpen && assignTicketId !== null && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="glass-modal bg-ivory w-full max-w-md rounded-2xl p-6 shadow-2xl">
             <h3 className="font-display text-xl font-bold mb-4">Assign Internal Technician</h3>
@@ -583,7 +583,7 @@ export default function LandlordMaintenance() {
                 </select>
               </div>
               <div className="flex gap-2 pt-2">
-                <button type="button" onClick={() => setIsContractorModalOpen(false)} className="flex-1 py-3 text-gray-500 font-bold hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+                <button type="button" onClick={() => { setIsContractorModalOpen(false); setAssignTicketId(null); setAssignTechId(null); setAssignSeverity('Routine'); }} className="flex-1 py-3 text-gray-500 font-bold hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
                 <SubmitButton loading={submitting} loadingText="Assigning..." error={submitError}>
                   Assign Technician
                 </SubmitButton>

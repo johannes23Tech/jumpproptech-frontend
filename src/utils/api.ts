@@ -345,7 +345,7 @@ export const api = {
     return handleResponse(res);
   },
 
-  generateMarketingQr: async (data: { label?: string; expires_in_days?: number }) => {
+  generateMarketingQr: async (data: { property_id: number; label?: string; expires_in_days?: number }) => {
     const res = await fetchWithNetworkError(`${API_URL}/marketing_qr.php`, {
       method: 'POST',
       headers: getHeaders(),

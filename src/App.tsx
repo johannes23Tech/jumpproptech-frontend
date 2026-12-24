@@ -20,6 +20,7 @@ const MaintenanceTechnicianDashboard = lazy(() => import('./pages/MaintenanceTec
 const ReceptionSupportDashboard = lazy(() => import('./pages/ReceptionSupportDashboard'));
 const AuditorDashboard = lazy(() => import('./pages/AuditorDashboard'));
 const Properties = lazy(() => import('./pages/Properties'));
+const EditProperty = lazy(() => import('./pages/EditProperty'));
 const Units = lazy(() => import('./pages/Units'));
 const Tenants = lazy(() => import('./pages/Tenants'));
 const Rent = lazy(() => import('./pages/Rent'));
@@ -145,6 +146,12 @@ const PropertiesRoute = ({ children }: { children: ReactNode }) => {
   return <>{children}</>;
 };
 
+const PropertiesManageRoute = ({ children }: { children: ReactNode }) => {
+  const { user } = useAuth();
+  if (!hasPermission(user, 'properties.manage')) return <Navigate to="/properties" />;
+  return <>{children}</>;
+};
+
 const UnitsRoute = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   if (!hasPermission(user, 'units.view')) return <Navigate to="/manage" />;
@@ -263,6 +270,7 @@ function AppRoutes() {
         <Route path="/messages/:tenantId" element={<ProtectedRoute>{isTenant ? <Messages /> : <MessagesRoute><Messages /></MessagesRoute>}</ProtectedRoute>} />
 
         <Route path="/properties" element={<ProtectedRoute><OwnerRoute><PropertiesRoute><Properties /></PropertiesRoute></OwnerRoute></ProtectedRoute>} />
+        <Route path="/properties/:id/edit" element={<ProtectedRoute><OwnerRoute><PropertiesRoute><PropertiesManageRoute><EditProperty /></PropertiesManageRoute></PropertiesRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/units" element={<ProtectedRoute><OwnerRoute><UnitsRoute><Units /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/marketing-qr" element={<ProtectedRoute><OwnerRoute><UnitsRoute><QrRoute><MarketingQr /></QrRoute></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/contract-forms" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractForms /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
