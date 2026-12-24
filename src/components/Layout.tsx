@@ -193,7 +193,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 md:ml-64 pb-20 md:pb-8 flex flex-col">
+      <main className="flex-1 min-w-0 md:ml-64 pb-20 md:pb-8 flex flex-col">
         <header className="sticky top-0 z-30 bg-ivory/90 backdrop-blur-md border-b border-gray-200 px-4 py-3 md:px-8 md:py-4 flex justify-between items-center">
           <h1 className="font-display text-xl md:text-2xl capitalize text-black">
             {location.pathname === '/manage' || location.pathname === '/tenant-dashboard' || location.pathname === '/administrator' || location.pathname === '/control-center'

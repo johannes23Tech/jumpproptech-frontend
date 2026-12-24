@@ -301,9 +301,14 @@ input:-webkit-autofill:focus {
 
 .field-toggle {
   position: absolute;
-  right: 12px;
+  right: 8px;
   top: 50%;
   transform: translatey(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  min-width: 52px;
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-muted);
@@ -322,6 +327,15 @@ input:-webkit-autofill:focus {
   flex-direction: row;
   align-items: center;
   gap: 10px;
+}
+
+.field-remember input[type="checkbox"],
+.field-terms input[type="checkbox"] {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  accent-color: var(--color-gold-dark);
+  cursor: pointer;
 }
 
 .field-checkbox {
@@ -516,6 +530,9 @@ input:-webkit-autofill:focus {
 
 .link-small {
   font-size: var(--fs-hint);
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }
 
 .divider {

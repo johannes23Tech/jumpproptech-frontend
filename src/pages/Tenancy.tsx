@@ -157,6 +157,7 @@ export default function Tenancy() {
   const canManageTenancies = hasPermission(user, 'tenants.manage');
   const canViewLeases = hasPermission(user, 'leases.view');
   const canViewDeposits = hasPermission(user, 'deposits.view');
+  const canViewInspections = hasPermission(user, 'maintenance.view');
 
   const [tab, setTab] = useState<Tab>(canViewLeases ? 'tenancies' : 'deposits');
   const [loading, setLoading] = useState(true);
@@ -181,7 +182,9 @@ export default function Tenancy() {
       if (canViewLeases) {
         jobs.push(api.getTenancies().then((data) => setTenancies(Array.isArray(data) ? data : [])));
         jobs.push(api.getLeases().then((data) => setLeases(Array.isArray(data) ? data : [])));
-        jobs.push(api.getInspections().then((data) => setInspections(Array.isArray(data) ? data : [])));
+        if (canViewInspections) {
+          jobs.push(api.getInspections().then((data) => setInspections(Array.isArray(data) ? data : [])));
+        }
       }
       if (canViewDeposits) {
         jobs.push(api.getDeposits().then((data) => setDeposits(Array.isArray(data) ? data : [])));

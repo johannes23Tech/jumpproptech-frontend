@@ -160,7 +160,7 @@ export default function Governance() {
         <div role="alert" className="rounded-2xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
           <p className="flex items-center gap-2 font-semibold"><AlertCircle size={16} /> Staff accounts could not be loaded.</p>
           <p className="mt-1">{error}</p>
-          <button type="button" onClick={() => void load()} className="mt-2 inline-flex items-center gap-2 font-bold underline">
+          <button type="button" onClick={() => void load()} className="mt-2 inline-flex min-h-8 items-center gap-2 px-1 font-bold underline">
             <RefreshCw size={14} /> Try again
           </button>
         </div>
@@ -193,7 +193,7 @@ export default function Governance() {
             <h3 className="font-display text-lg text-charcoal">Staff accounts</h3>
             <p className="text-xs text-gray-500">Internal team members and their assigned roles.</p>
           </div>
-          <Link to="/staff" className="inline-flex items-center gap-1 text-sm font-semibold text-gold hover:underline">
+          <Link to="/staff" className="inline-flex min-h-8 items-center gap-1 px-1 text-sm font-semibold text-gold hover:underline">
             Open Staff <ArrowRight size={14} />
           </Link>
         </div>
@@ -232,7 +232,7 @@ export default function Governance() {
                         </span>
                       </td>
                       <td className="px-5 py-3">
-                        <Link to={`/staff/${member.id}`} className="inline-flex items-center gap-1 font-semibold text-gold hover:underline">
+                        <Link to={`/staff/${member.id}`} className="inline-flex min-h-8 items-center gap-1 px-1 font-semibold text-gold hover:underline">
                           View <ArrowRight size={13} />
                         </Link>
                       </td>
@@ -286,7 +286,7 @@ export default function Governance() {
               share credentials or personal information with unauthorised parties. This page does not display
               tenant identity numbers or financial records.
             </p>
-            <Link to="/control-center" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-gold hover:underline">
+            <Link to="/control-center" className="mt-3 inline-flex min-h-8 items-center gap-1 px-1 text-sm font-semibold text-gold hover:underline">
               Review the audit log <ArrowRight size={14} />
             </Link>
           </div>

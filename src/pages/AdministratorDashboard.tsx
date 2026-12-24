@@ -10,11 +10,42 @@ export default function AdministratorDashboard() {
 
   useEffect(() => {
     let active = true;
-    // Reuse existing dashboard stats for an operational/admin overview.
-    api.getDashboardStats()
-      .then((data) => { if (active) setStats(data); })
-      .catch((err) => { if (active) setError(err instanceof Error ? err.message : 'Dashboard could not be loaded.'); })
-      .finally(() => { if (active) setLoading(false); });
+    const countRows = (result: PromiseSettledResult<unknown>, key: string): number | null => {
+      if (result.status !== 'fulfilled') return null;
+      const value = result.value as Record<string, unknown> | unknown[] | null;
+      if (Array.isArray(value)) return value.length;
+      if (value && typeof value === 'object' && Array.isArray((value as Record<string, unknown>)[key])) {
+        return ((value as Record<string, unknown>)[key] as unknown[]).length;
+      }
+      return null;
+    };
+    const load = async () => {
+      try {
+        const [propertiesResult, unitsResult, tenantsResult] = await Promise.allSettled([
+          api.getProperties(),
+          api.getUnits(),
+          api.getTenants(),
+        ]);
+        if (!active) return;
+        const properties = countRows(propertiesResult, 'properties');
+        const units = countRows(unitsResult, 'units');
+        const tenants = countRows(tenantsResult, 'tenants');
+        if (properties === null && units === null && tenants === null) {
+          setError('Dashboard could not be loaded.');
+        } else {
+          setStats({
+            total_properties: properties ?? 0,
+            total_units: units ?? 0,
+            total_tenants: tenants ?? 0,
+          });
+        }
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : 'Dashboard could not be loaded.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
     return () => { active = false; };
   }, []);
 

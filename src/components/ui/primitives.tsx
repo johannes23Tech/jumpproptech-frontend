@@ -212,7 +212,7 @@ export function Textarea({ error, className = '', ...props }: TextareaProps) {
 export function Checkbox({ label, description, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; description?: string }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white p-3">
-      <input type="checkbox" {...props} className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-gold" />
+      <input type="checkbox" {...props} className="mt-0.5 h-7 w-7 shrink-0 rounded border-gray-300 accent-gold" />
       <span>
         <span className="block text-sm font-medium text-charcoal">{label}</span>
         {description && <span className="mt-0.5 block text-xs text-gray-500">{description}</span>}
@@ -274,7 +274,7 @@ export function DataTable<T>({
                 {column.sortValue ? (
                   <button
                     type="button"
-                    className="ui-focus inline-flex items-center gap-1 font-semibold hover:text-gold"
+                    className="ui-focus inline-flex min-h-8 min-w-8 items-center gap-1 rounded px-1 font-semibold hover:text-gold"
                     onClick={() => setSort((previous) => ({
                       key: column.key,
                       direction: previous?.key === column.key && previous.direction === 1 ? -1 : 1,
@@ -326,7 +326,7 @@ export function Pagination({
           aria-label="Previous page"
           disabled={page <= 1}
           onClick={() => onPage(page - 1)}
-          className="ui-focus rounded-lg border border-gray-200 p-1.5 disabled:opacity-40"
+          className="ui-focus inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 disabled:opacity-40"
         >
           <ChevronLeft size={15} />
         </button>
@@ -335,7 +335,7 @@ export function Pagination({
           aria-label="Next page"
           disabled={page >= pages}
           onClick={() => onPage(page + 1)}
-          className="ui-focus rounded-lg border border-gray-200 p-1.5 disabled:opacity-40"
+          className="ui-focus inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 disabled:opacity-40"
         >
           <ChevronRight size={15} />
         </button>

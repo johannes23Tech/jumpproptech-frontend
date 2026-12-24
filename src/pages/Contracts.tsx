@@ -113,16 +113,18 @@ export default function Contracts() {
       if (query.trim()) params.q = query.trim();
       if (fromDate) params.from = fromDate;
       if (toDate) params.to = toDate;
-      const [listResult, statsResult] = await Promise.allSettled([
-        api.getContracts(params) as Promise<Contract[]>,
-        api.getContractStats() as Promise<ContractStats>,
-      ]);
-      if (listResult.status === 'rejected') throw listResult.reason;
-      const list = Array.isArray(listResult.value) ? listResult.value : [];
+      const hasFilters = Boolean(status || query.trim() || fromDate || toDate);
+      const allRaw = await api.getContracts({});
+      const all = Array.isArray(allRaw) ? (allRaw as Contract[]) : [];
+      let list = all;
+      if (hasFilters) {
+        const filteredRaw = await api.getContracts(params);
+        list = Array.isArray(filteredRaw) ? (filteredRaw as Contract[]) : [];
+      }
       setContracts(list);
-      setStats(statsResult.status === 'fulfilled' && statsResult.value && typeof statsResult.value === 'object'
-        ? statsResult.value
-        : summarizeContracts(list));
+      // Stats are derived from the complete register so the counts stay global
+      // even while a status filter is active.
+      setStats(summarizeContracts(all));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The contracts could not be loaded.');
     } finally {

@@ -174,7 +174,7 @@ export default function FinanceDashboard() {
               <h3 className="font-display text-xl font-bold">Items needing attention</h3>
               <p className="text-xs text-gray-500">Unpaid or pending rent records (top {attention.length || 0})</p>
             </div>
-            <Link to="/rent" className="text-sm font-semibold text-gold hover:underline">Open rent</Link>
+            <Link to="/rent" className="inline-flex min-h-8 items-center text-sm font-semibold text-gold hover:underline">Open rent</Link>
           </div>
           {loading ? <div className="space-y-2"><Skeleton type="row" /><Skeleton type="row" /></div> : attention.length === 0 ? (
             <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-6 text-center text-sm text-gray-500 flex flex-col items-center gap-2"><TrendingUp size={20} className="text-success" />No outstanding rent items in the current data.</div>

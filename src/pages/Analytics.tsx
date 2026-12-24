@@ -13,6 +13,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { api } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
+import { hasPermission } from '../config/roles';
 
 // Minimal shapes: only fields actually consumed by the calculations below.
 type Property = { id: number; name: string };
@@ -80,6 +82,15 @@ function requireArray<T>(value: unknown): T[] {
   return value as T[];
 }
 
+function listFrom<T>(value: unknown, key: string): T[] {
+  if (Array.isArray(value)) return value as T[];
+  if (value && typeof value === 'object') {
+    const candidate = (value as Record<string, unknown>)[key];
+    if (Array.isArray(candidate)) return candidate as T[];
+  }
+  throw new Error('The service returned an unexpected response format.');
+}
+
 function fulfilled<T>(result: PromiseSettledResult<unknown>, fallback: T): T {
   return result.status === 'fulfilled' ? (result.value as T) : fallback;
 }
@@ -134,6 +145,8 @@ const where = (property?: string | null, unit?: string | null): string =>
   [property, unit ? `Unit ${unit}` : null].filter(Boolean).join(' · ') || '—';
 
 export default function Analytics() {
+  const { user } = useAuth();
+  const canViewMaintenance = hasPermission(user, 'maintenance.view');
   const [data, setData] = useState<Dataset>(EMPTY_DATA);
   const [failed, setFailed] = useState<DatasetKey[]>([]);
   const [errors, setErrors] = useState<Partial<Record<DatasetKey, string>>>({});
@@ -148,15 +161,17 @@ export default function Analytics() {
       api.getUnits().then((raw) => requireArray<Unit>(raw)),
       api.getTenants().then((raw) => requireArray<Tenant>(raw)),
       api.getTenancies().then((raw) => requireArray<Tenancy>(raw)),
-      api.getLeases().then((raw) => requireArray<Lease>(raw)),
+      api.getLeases().then((raw) => listFrom<Lease>(raw, 'leases')),
       api.getArrears().then((raw) =>
         requireArray<ArrearsRow>(Array.isArray(raw) ? raw : raw?.arrears ?? raw?.records)),
-      api.getMaintenanceData().then((raw) => {
-        if (!raw || !Array.isArray(raw.tickets)) {
-          throw new Error('Maintenance data was returned in an unexpected format.');
-        }
-        return raw.tickets as Ticket[];
-      }),
+      canViewMaintenance
+        ? api.getMaintenanceData().then((raw) => {
+            if (!raw || !Array.isArray(raw.tickets)) {
+              throw new Error('Maintenance data was returned in an unexpected format.');
+            }
+            return raw.tickets as Ticket[];
+          })
+        : Promise.resolve([] as Ticket[]),
     ]);
 
     const nextErrors: Partial<Record<DatasetKey, string>> = {};
@@ -182,7 +197,7 @@ export default function Analytics() {
     setLoading(false);
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [canViewMaintenance]);
 
   const has = (key: DatasetKey): boolean => !failed.includes(key);
 

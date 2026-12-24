@@ -131,12 +131,12 @@ export default function Notifications() {
       {error && <div role="alert" className="rounded-xl border border-danger/20 bg-danger/10 p-3 text-sm text-danger">{error}</div>}
 
       <div className="flex items-center gap-4 mb-4">
-        <label className="flex items-center gap-2 text-sm font-semibold text-gray-600">
+        <label className="flex min-h-10 items-center gap-2.5 text-sm font-semibold text-gray-600">
           <input
             type="checkbox"
             checked={unreadOnly}
             onChange={(e) => setUnreadOnly(e.target.checked)}
-            className="w-4 h-4 rounded border-gray-300 text-gold focus:ring-gold"
+            className="h-7 w-7 rounded border-gray-300 accent-gold focus:ring-gold"
           />
           Unread only
         </label>

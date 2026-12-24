@@ -1099,12 +1099,19 @@ export const api = {
   // --- STAFF MANAGEMENT ---
   getStaff: async () => {
     const res = await fetchWithNetworkError(`${API_URL}/staff.php`, { headers: getHeaders() });
-    return handleResponse(res);
+    const data = await handleResponse(res);
+    // The API returns the staff list directly; some deployments wrap it.
+    if (Array.isArray(data)) return { staff: data };
+    return data;
   },
 
   getStaffMember: async (id: number) => {
     const res = await fetchWithNetworkError(`${API_URL}/staff.php?id=${id}`, { headers: getHeaders() });
-    return handleResponse(res);
+    const data = await handleResponse(res);
+    if (data && typeof data === 'object' && (data as any).staff) return data;
+    if (Array.isArray(data)) return { staff: data.find((m: any) => Number(m?.id) === Number(id)) ?? null };
+    if (data && typeof data === 'object' && ('id' in data || 'full_name' in data)) return { staff: data };
+    return data;
   },
 
   createStaff: async (data: {

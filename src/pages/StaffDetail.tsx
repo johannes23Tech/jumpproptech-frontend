@@ -169,7 +169,7 @@ export default function StaffDetail() {
   if (loadError || !member) {
     return (
       <div className="space-y-4">
-        <Link to="/staff" className="inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline">
+        <Link to="/staff" className="inline-flex min-h-8 items-center gap-2 px-1 text-sm font-semibold text-gold hover:underline">
           <ArrowLeft size={16} /> Back to Staff
         </Link>
         <div role="alert" className="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
@@ -183,7 +183,7 @@ export default function StaffDetail() {
     <div className="animate-fade-in space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link to="/staff" className="inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline mb-2">
+          <Link to="/staff" className="inline-flex min-h-8 items-center gap-2 px-1 text-sm font-semibold text-gold hover:underline mb-2">
             <ArrowLeft size={16} /> Back to Staff
           </Link>
           <h1 className="font-display text-2xl font-bold text-black">Staff Account</h1>

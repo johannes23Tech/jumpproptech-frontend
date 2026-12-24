@@ -169,6 +169,12 @@ const StaffMaintenanceRoute = ({ children }: { children: ReactNode }) => {
   return <>{children}</>;
 };
 
+const QrRoute = ({ children }: { children: ReactNode }) => {
+  const { user } = useAuth();
+  if (!hasPermission(user, 'qr.manage')) return <Navigate to="/manage" />;
+  return <>{children}</>;
+};
+
 const MessagesRoute = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   if (!hasPermission(user, 'messages.view') && !hasPermission(user, 'flux.use')) return <Navigate to="/manage" />;
@@ -258,7 +264,7 @@ function AppRoutes() {
 
         <Route path="/properties" element={<ProtectedRoute><OwnerRoute><PropertiesRoute><Properties /></PropertiesRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/units" element={<ProtectedRoute><OwnerRoute><UnitsRoute><Units /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
-        <Route path="/marketing-qr" element={<ProtectedRoute><OwnerRoute><UnitsRoute><MarketingQr /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+        <Route path="/marketing-qr" element={<ProtectedRoute><OwnerRoute><UnitsRoute><QrRoute><MarketingQr /></QrRoute></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/contract-forms" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractForms /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/card-machine-payment" element={<ProtectedRoute><OwnerRoute><UnitsRoute><CardMachinePayment /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/contract-generator" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractGenerator /></UnitsRoute></OwnerRoute></ProtectedRoute>} />

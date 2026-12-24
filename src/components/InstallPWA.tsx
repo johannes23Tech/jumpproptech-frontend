@@ -58,8 +58,8 @@ export default function InstallPWA() {
   if (!showBanner || (!isAndroid && !deferredPrompt)) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-charcoal text-ivory p-4 rounded-2xl shadow-2xl border border-gold/30 z-[100] flex items-center justify-between animate-slide-up">
-      <div className="flex items-center gap-3">
+    <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-md bg-charcoal text-ivory p-4 rounded-2xl shadow-2xl border border-gold/30 z-[100] flex items-center justify-between gap-3 animate-slide-up">
+      <div className="flex items-center gap-3 min-w-0">
         <div className="bg-gold p-2.5 rounded-xl text-black shrink-0">
           <Download size={20} />
         </div>
@@ -68,14 +68,20 @@ export default function InstallPWA() {
           <p className="text-[10px] text-gray-400">{isAndroid ? 'Download the Android app APK' : 'Add to home screen for the app experience'}</p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <button 
+          type="button"
           onClick={handleInstallClick} 
-          className="bg-gold text-black px-4 py-2 rounded-lg text-xs font-bold shadow-gold hover:opacity-90 transition-opacity"
+          className="inline-flex min-h-10 items-center justify-center bg-gold text-black px-4 rounded-lg text-xs font-bold shadow-gold hover:opacity-90 transition-opacity"
         >
           {isAndroid ? 'Download APK' : 'Install'}
         </button>
-        <button onClick={() => setShowBanner(false)} className="text-gray-500 hover:text-white p-1">
+        <button
+          type="button"
+          aria-label="Dismiss install prompt"
+          onClick={() => setShowBanner(false)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-white/10 hover:text-white"
+        >
           <X size={18} />
         </button>
       </div>
