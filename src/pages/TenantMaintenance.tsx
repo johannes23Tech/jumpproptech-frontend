@@ -20,7 +20,16 @@ export default function TenantMaintenance() {
 
   const fetchTickets = async () => {
     const res = await api.getMaintenanceData();
-    setTickets(res.tickets);
+    const list = Array.isArray(res?.tickets) ? res.tickets : [];
+    setTickets(list.map((ticket: any) => {
+      const raw = String(ticket?.status ?? '').toLowerCase();
+      const status = raw === 'completed' || raw === 'resolved'
+        ? 'Resolved'
+        : raw === 'in_progress' || raw === 'in progress'
+          ? 'In Progress'
+          : 'Open';
+      return { ...ticket, status };
+    }));
   };
 
   useEffect(() => { fetchTickets(); }, []);

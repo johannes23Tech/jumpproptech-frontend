@@ -597,8 +597,36 @@ export const api = {
 
   // --- TENANTS ---
   getTenants: async () => {
-    const res = await fetchWithNetworkError(`${API_URL}/tenants.php`, { headers: getHeaders() });
-    return handleResponse(res);
+    const fetchPage = async (page: number, limit?: number) => {
+      const params = new URLSearchParams({ page: String(page) });
+      if (limit !== undefined) params.set('limit', String(limit));
+      const res = await fetchWithNetworkError(`${API_URL}/tenants.php?${params.toString()}`, { headers: getHeaders() });
+      return handleResponse(res);
+    };
+
+    const firstPage = await fetchPage(1);
+    if (Array.isArray(firstPage)) return firstPage;
+    if (!firstPage || !Array.isArray(firstPage.tenants)) {
+      throw new Error('The tenants service returned an unexpected response.');
+    }
+
+    const tenants = [...firstPage.tenants];
+    const total = Number(firstPage.total);
+    const limit = Number(firstPage.limit);
+    if (!Number.isInteger(total) || total < 0 || !Number.isInteger(limit) || limit < 1) {
+      throw new Error('The tenants service returned invalid pagination details.');
+    }
+
+    const pageCount = Math.ceil(total / limit);
+    for (let page = 2; page <= pageCount; page += 1) {
+      const response = await fetchPage(page, limit);
+      if (!response || !Array.isArray(response.tenants)) {
+        throw new Error('The tenants service returned an unexpected response.');
+      }
+      tenants.push(...response.tenants);
+    }
+
+    return tenants;
   },
 
   createTenant: async (data: any) => {

@@ -52,6 +52,36 @@ const FILTERS: { value: string; label: string }[] = [
   { value: 'cancelled', label: 'Cancelled' },
 ];
 
+const emptyStats = (): ContractStats => ({
+  total: 0,
+  draft: 0,
+  ready_for_review: 0,
+  issued: 0,
+  awaiting_signature: 0,
+  partially_signed: 0,
+  fully_signed: 0,
+  active: 0,
+  expiring_soon: 0,
+  expired: 0,
+  terminated: 0,
+  cancelled: 0,
+});
+
+const summarizeContracts = (rows: Contract[]): ContractStats => {
+  const stats = emptyStats();
+  const now = Date.now();
+  const horizon = now + 30 * 86_400_000;
+  for (const row of rows) {
+    const key = row.status as keyof ContractStats;
+    if (key in stats) stats[key] += 1;
+    if ((row.status === 'active' || row.status === 'expiring_soon') && row.termination_date) {
+      const end = new Date(row.termination_date).getTime();
+      if (Number.isFinite(end) && end >= now && end <= horizon) stats.expiring_soon += 1;
+    }
+  }
+  return stats;
+};
+
 export default function Contracts() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -83,12 +113,16 @@ export default function Contracts() {
       if (query.trim()) params.q = query.trim();
       if (fromDate) params.from = fromDate;
       if (toDate) params.to = toDate;
-      const [list, summary] = await Promise.all([
+      const [listResult, statsResult] = await Promise.allSettled([
         api.getContracts(params) as Promise<Contract[]>,
         api.getContractStats() as Promise<ContractStats>,
       ]);
-      setContracts(Array.isArray(list) ? list : []);
-      setStats(summary);
+      if (listResult.status === 'rejected') throw listResult.reason;
+      const list = Array.isArray(listResult.value) ? listResult.value : [];
+      setContracts(list);
+      setStats(statsResult.status === 'fulfilled' && statsResult.value && typeof statsResult.value === 'object'
+        ? statsResult.value
+        : summarizeContracts(list));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The contracts could not be loaded.');
     } finally {

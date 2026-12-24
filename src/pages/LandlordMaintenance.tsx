@@ -109,11 +109,27 @@ export default function LandlordMaintenance() {
         api.getProperties(),
         api.getSuppliers(),
       ]);
-      setData(maintRes);
-      setFinanceData(finRes);
-      setProperties(propRes);
-      setSuppliers(supRes);
-      if (propRes.length > 0) setExpProperty(propRes[0].id.toString());
+      const rawTickets = Array.isArray(maintRes?.tickets) ? maintRes.tickets : [];
+      const rawStaff = Array.isArray(maintRes?.staff) ? maintRes.staff : [];
+      setData({
+        tickets: rawTickets.map((ticket: any): Ticket => {
+          const rawStatus = String(ticket?.status ?? '').toLowerCase();
+          const status: Ticket['status'] = rawStatus === 'completed' || rawStatus === 'resolved'
+            ? 'Resolved'
+            : rawStatus === 'in_progress' || rawStatus === 'in progress'
+              ? 'In Progress'
+              : 'Open';
+          return { ...ticket, status };
+        }),
+        staff: rawStaff.map((member: any): StaffMember => ({
+          ...member,
+          staff_role: String(member?.staff_role ?? member?.role ?? ''),
+        })),
+      });
+      setFinanceData(finRes && Array.isArray(finRes.expenses) ? finRes : { expenses: [], total_rent: 0 });
+      setProperties(Array.isArray(propRes) ? propRes : []);
+      setSuppliers(Array.isArray(supRes) ? supRes : []);
+      if (Array.isArray(propRes) && propRes.length > 0) setExpProperty(propRes[0].id.toString());
     } catch (err) {
       console.error(err);
     }
