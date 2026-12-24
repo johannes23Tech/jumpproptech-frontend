@@ -371,7 +371,7 @@ export default function Onboarding() {
                   type="checkbox"
                   checked={agree}
                   onChange={(event) => setAgree(event.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-gray-300 text-gold focus:ring-gold"
+                  className="mt-1 h-7 w-7 shrink-0 rounded border-gray-300 text-gold focus:ring-gold"
                 />
                 I confirm the information above is correct and understand that management must approve this
                 application before a tenancy starts.

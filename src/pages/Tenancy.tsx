@@ -1233,6 +1233,7 @@ export default function Tenancy() {
               type="checkbox"
               checked={inspectionComplete}
               onChange={(event) => setInspectionComplete(event.target.checked)}
+              className="h-7 w-7 shrink-0 rounded border-gray-300 accent-gold"
             />
             Mark inspection as completed
           </label>

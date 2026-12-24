@@ -330,7 +330,8 @@ input:-webkit-autofill:focus {
 }
 
 .field-remember input[type="checkbox"],
-.field-terms input[type="checkbox"] {
+.field-terms input[type="checkbox"],
+.field-terms-checkbox {
   width: 28px;
   height: 28px;
   flex: 0 0 28px;

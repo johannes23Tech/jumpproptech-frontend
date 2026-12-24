@@ -529,7 +529,7 @@ export default function Units() {
           )}
 
           <div className="flex items-center gap-2 pt-2">
-            <input type="checkbox" id="furnished" checked={isFurnished} onChange={(e) => setIsFurnished(e.target.checked)} className="w-4 h-4 text-gold bg-gray-100 border-gray-300 rounded focus:ring-gold" />
+            <input type="checkbox" id="furnished" checked={isFurnished} onChange={(e) => setIsFurnished(e.target.checked)} className="h-7 w-7 text-gold bg-gray-100 border-gray-300 rounded focus:ring-gold" />
             <label htmlFor="furnished" className="text-sm font-semibold text-gray-700">Includes Furniture</label>
           </div>
 
@@ -630,7 +630,7 @@ export default function Units() {
           </div>
 
           <div className="flex items-center gap-2 pt-2">
-            <input type="checkbox" id="edit-furnished" checked={editIsFurnished} onChange={(e) => setEditIsFurnished(e.target.checked)} className="w-4 h-4 text-gold bg-gray-100 border-gray-300 rounded focus:ring-gold" />
+            <input type="checkbox" id="edit-furnished" checked={editIsFurnished} onChange={(e) => setEditIsFurnished(e.target.checked)} className="h-7 w-7 text-gold bg-gray-100 border-gray-300 rounded focus:ring-gold" />
             <label htmlFor="edit-furnished" className="text-sm font-semibold text-gray-700">Includes Furniture</label>
           </div>
 
@@ -714,7 +714,7 @@ export default function Units() {
                     type="checkbox"
                     checked={unitSpecificQr}
                     onChange={(e) => setUnitSpecificQr(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-gold focus:ring-gold"
+                    className="h-7 w-7 rounded border-gray-300 text-gold focus:ring-gold"
                   />
                   <span className="text-xs text-gray-600">Unit-specific page (photos + amenities)</span>
                 </label>

@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Building2, FileText, Home, Key, Search, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Building2, FileText, Home, Search, Users } from 'lucide-react';
+import { api } from '../utils/api';
 import {
   Badge,
   Card,
@@ -20,26 +21,79 @@ import {
 } from '../components/ui';
 import PremiumButton from '../components/PremiumButton';
 
-type DemoRow = { id: number; tenant: string; unit: string; rent: number; status: string };
+type TenantRow = {
+  id: number;
+  name: string;
+  email: string;
+  unit: string;
+  rent: number;
+  status: string;
+};
 
-const ROWS: DemoRow[] = [
-  { id: 1, tenant: 'John Mokoena', unit: 'UNIT 04', rent: 8500, status: 'Active' },
-  { id: 2, tenant: 'Sarah Ndlovu', unit: 'UNIT 07', rent: 7200, status: 'Pending' },
-  { id: 3, tenant: 'Thabo Dlamini', unit: 'UNIT 11', rent: 9100, status: 'Draft' },
-];
-
-const COLUMNS: Column<DemoRow>[] = [
-  { key: 'tenant', header: 'Tenant', render: (row) => <span className="font-semibold">{row.tenant}</span>, sortValue: (row) => row.tenant },
-  { key: 'unit', header: 'Unit', render: (row) => row.unit, sortValue: (row) => row.unit },
+const COLUMNS: Column<TenantRow>[] = [
+  { key: 'name', header: 'Tenant', render: (row) => <span className="font-semibold">{row.name}</span>, sortValue: (row) => row.name },
+  { key: 'email', header: 'Email', render: (row) => row.email || '—', sortValue: (row) => row.email },
   { key: 'rent', header: 'Monthly rent', render: (row) => `R ${row.rent.toLocaleString('en-ZA')}`, sortValue: (row) => row.rent },
-  { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : 'neutral'}>{row.status}</Badge> },
+  { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'active' ? 'success' : 'neutral'}>{row.status || 'unknown'}</Badge> },
 ];
+
+type Counts = {
+  properties: number | null;
+  units: number | null;
+  tenants: number | null;
+  leases: number | null;
+};
+
+const countFrom = (result: PromiseSettledResult<unknown>, key: string): number | null => {
+  if (result.status !== 'fulfilled') return null;
+  const value = result.value as Record<string, unknown> | unknown[] | null;
+  if (Array.isArray(value)) return value.length;
+  if (value && typeof value === 'object' && Array.isArray((value as Record<string, unknown>)[key])) {
+    return ((value as Record<string, unknown>)[key] as unknown[]).length;
+  }
+  return null;
+};
 
 export default function DesignSystem() {
   const [tab, setTab] = useState('overview');
   const [page, setPage] = useState(1);
   const [checked, setChecked] = useState(true);
   const [sample, setSample] = useState('');
+  const [tenants, setTenants] = useState<TenantRow[]>([]);
+  const [counts, setCounts] = useState<Counts>({ properties: null, units: null, tenants: null, leases: null });
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const [propertiesResult, unitsResult, tenantsResult, contractsResult] = await Promise.allSettled([
+        api.getProperties(),
+        api.getUnits(),
+        api.getTenants(),
+        api.getContracts(),
+      ]);
+      if (!active) return;
+      setCounts({
+        properties: countFrom(propertiesResult, 'properties'),
+        units: countFrom(unitsResult, 'units'),
+        tenants: countFrom(tenantsResult, 'tenants'),
+        leases: countFrom(contractsResult, 'contracts'),
+      });
+      if (tenantsResult.status === 'fulfilled' && Array.isArray(tenantsResult.value)) {
+        setTenants(
+          (tenantsResult.value as Record<string, unknown>[]).map((row, index) => ({
+            id: Number(row.id ?? row.legacy_id ?? index + 1),
+            name: String(row.name ?? row.full_name ?? 'Tenant'),
+            email: String(row.email ?? ''),
+            unit: String(row.unit_number ?? row.unit ?? 'Unassigned'),
+            rent: Number(row.monthly_rent ?? 0) || 0,
+            status: String(row.status ?? 'unknown'),
+          })),
+        );
+      }
+    };
+    void load();
+    return () => { active = false; };
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -81,10 +135,10 @@ export default function DesignSystem() {
       <section className="space-y-4">
         <h3 className="font-display text-xl text-charcoal">Stat cards</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Total leases" value="128" hint="Across 6 properties" icon={<FileText size={18} />} />
-          <StatCard label="Occupancy" value="92%" hint="Up 3% this quarter" tone="success" icon={<Home size={18} />} />
-          <StatCard label="Expiring soon" value="7" hint="Next 30 days" tone="warning" icon={<Key size={18} />} />
-          <StatCard label="Arrears" value="R 24 500" hint="10 accounts" tone="danger" icon={<Users size={18} />} />
+          <StatCard label="Properties" value={counts.properties ?? '—'} hint="Registered sites" icon={<Building2 size={18} />} />
+          <StatCard label="Units" value={counts.units ?? '—'} hint="Registered units" tone="success" icon={<Home size={18} />} />
+          <StatCard label="Tenants" value={counts.tenants ?? '—'} hint="Tenant accounts" tone="warning" icon={<Users size={18} />} />
+          <StatCard label="Lease agreements" value={counts.leases ?? '—'} hint="Generated leases" tone="danger" icon={<FileText size={18} />} />
         </div>
       </section>
 
@@ -133,7 +187,7 @@ export default function DesignSystem() {
               <PremiumButton size="sm" variant="secondary">Filter</PremiumButton>
             </Toolbar>
             <p className="text-sm text-gray-600">Active tab: <span className="font-semibold capitalize">{tab}</span></p>
-            <Pagination page={page} pageSize={1} total={3} onPage={setPage} />
+            <Pagination page={page} pageSize={1} total={tenants.length} onPage={setPage} />
           </div>
         </Card>
       </section>
@@ -141,9 +195,15 @@ export default function DesignSystem() {
       <section className="space-y-4">
         <h3 className="font-display text-xl text-charcoal">Data table</h3>
         <Card>
-          <CardHeader title="Sample lease register" description="Sortable columns and consistent row density." />
+          <CardHeader title="Tenant register" description="Live tenant accounts with sortable columns and consistent row density." />
           <div className="p-5">
-            <DataTable columns={COLUMNS} rows={ROWS} rowKey={(row) => row.id} />
+            <DataTable
+              columns={COLUMNS}
+              rows={tenants}
+              rowKey={(row) => row.id}
+              emptyTitle="No tenants found"
+              emptyDescription="Tenant accounts will appear here once they are added."
+            />
           </div>
         </Card>
       </section>

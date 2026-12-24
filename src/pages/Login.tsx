@@ -282,6 +282,7 @@ export default function Login() {
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, cursor: 'pointer' }}>
                   <input
                     type="checkbox"
+                    className="field-terms-checkbox"
                     checked={agreeTerms}
                     onChange={(e) => setAgreeTerms(e.target.checked)}
                     style={{ marginTop: 2 }}

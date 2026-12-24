@@ -315,7 +315,7 @@ export default function StaffDetail() {
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
                 disabled={isSelf}
-                className="h-4 w-4"
+                className="h-7 w-7 shrink-0 rounded border-gray-300 accent-gold"
               />
               <span className="text-sm">
                 <span className="font-semibold text-gray-800">Account active</span>

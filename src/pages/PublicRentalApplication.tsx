@@ -575,7 +575,7 @@ export default function PublicRentalApplication() {
                     required
                     checked={form.terms_accepted}
                     onChange={(e) => handleInput('terms_accepted', e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-gray-300 text-gold focus:ring-gold"
+                    className="mt-1 h-7 w-7 shrink-0 rounded border-gray-300 text-gold focus:ring-gold"
                   />
                   <label className="text-sm text-gray-600 leading-relaxed">
                     I confirm that I have read and understood the proposed rental terms and conditions, and that the

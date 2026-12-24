@@ -354,7 +354,7 @@ export default function ContractForms() {
               id="form-active"
               checked={formActive}
               onChange={(e) => setFormActive(e.target.checked)}
-              className="w-4 h-4 text-gold bg-gray-100 border-gray-300 rounded focus:ring-gold"
+              className="h-7 w-7 text-gold bg-gray-100 border-gray-300 rounded focus:ring-gold"
             />
             <label htmlFor="form-active" className="text-sm font-semibold text-gray-700">
               Active (tenants can see this form)
