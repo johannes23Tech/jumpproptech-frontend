@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, Building2, Calendar, CalendarClock, CheckCircle2, MapPin, Phone, QrCode, User, XCircle } from 'lucide-react';
+import { AlertCircle, Building2, CalendarClock, MapPin, Phone, QrCode, User } from 'lucide-react';
 import { api } from '../utils/api';
 
 const formatRand = (value: number) =>

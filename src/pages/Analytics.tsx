@@ -91,10 +91,12 @@ function money(value: string | number | null | undefined): string {
 }
 
 function totalOf(values: (string | number | null | undefined)[]): number {
-  return values.reduce((sum, value) => {
+  let total = 0;
+  for (const value of values) {
     const amount = Number(value ?? 0);
-    return sum + (Number.isFinite(amount) ? amount : 0);
-  }, 0);
+    if (Number.isFinite(amount)) total += amount;
+  }
+  return total;
 }
 
 function parseDate(value?: string | null): Date | null {

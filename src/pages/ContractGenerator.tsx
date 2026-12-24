@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Download, FileText, QrCode, RefreshCw, ShieldCheck, User } from 'lucide-react';
+import { FileText, RefreshCw } from 'lucide-react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { hasPermission } from '../config/roles';
 import PremiumButton from '../components/PremiumButton';
-import { PageBanner } from '../components/FormFeedback';
 import jsPDF from 'jspdf';
 
 const formatRand = (value: number) =>
@@ -45,15 +43,13 @@ type ContractFormData = {
 export default function ContractGenerator() {
   const { user } = useAuth();
   const canManage = hasPermission(user, 'contracts.manage');
-  const navigate = useNavigate();
 
-  const [contracts, setContracts] = useState<ContractDocument[]>([]);
+  const [, setContracts] = useState<ContractDocument[]>([]);
   const [contractForms, setContractForms] = useState<ContractFormData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [generating, setGenerating] = useState(false);
-  const [downloading, setDownloading] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -67,7 +63,7 @@ export default function ContractGenerator() {
       setContracts(Array.isArray(contractsData) ? contractsData : []);
     } catch (err) {
       // Contract documents endpoint may not exist yet - that's ok
-      setContractForms(Array.isArray(formsData) ? formsData : []);
+      setContractForms([]);
       setContracts([]);
     } finally {
       setLoading(false);

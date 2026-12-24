@@ -156,7 +156,7 @@ export default function ContractWizard() {
   const [newTenant, setNewTenant] = useState({
     name: '', email: '', password: '', phone: '', id_number: '',
     lease_start: todayISO(), lease_end: addMonthsISO(12), rent_due_day: '1',
-    deposit: '0', monthly_rent: '',
+    deposit: '0', monthlyRent: '',
   });
   const [newTenantError, setNewTenantError] = useState('');
   const [newTenantBusy, setNewTenantBusy] = useState(false);

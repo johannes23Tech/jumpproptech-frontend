@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { hasPermission } from '../config/roles';
-import { AlertCircle, Calendar, DollarSign, Plus, Trash2, Wallet } from 'lucide-react';
+import { Calendar, Plus, Trash2 } from 'lucide-react';
 import Modal from '../components/Modal';
 import PremiumButton from '../components/PremiumButton';
 import { PageBanner } from '../components/FormFeedback';

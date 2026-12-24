@@ -108,7 +108,7 @@ export default function DesignSystem() {
           <Field label="Property" required><Input placeholder="Enter a property name" /></Field>
           <Field label="Lease type"><Select options={[{ value: 'fixed', label: 'Fixed-term' }, { value: 'monthly', label: 'Month-to-month' }]} /></Field>
           <Field label="Notes" hint="Operational notes only"><Textarea rows={2} value={sample} onChange={(event) => setSample(event.target.value)} placeholder="Add a note…" /></Field>
-          <Field label="Invalid example" error="This field is required."><Input error value="" readOnly placeholder="Required value" /></Field>
+          <Field label="Invalid example" error="This field is required."><Input error="" value="" readOnly placeholder="Required value" /></Field>
           <div className="sm:col-span-2">
             <Checkbox checked={checked} onChange={(event) => setChecked(event.target.checked)} label="Include deposit in this agreement" description="Adds deposit handling terms from the approved template." />
           </div>

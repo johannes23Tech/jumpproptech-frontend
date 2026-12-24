@@ -3,15 +3,11 @@ import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import {
   AlertCircle,
-  CheckCircle,
-  Clock,
   Download,
-  ExternalLink,
   FileUp,
   Lock,
   Mail,
   RotateCw,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import ReceiptTemplate from '../components/ReceiptTemplate';
@@ -84,26 +80,6 @@ type Arrears = {
   buckets: Record<string, number>;
 };
 
-const STATUS_STYLES: Record<string, string> = {
-  Paid: 'bg-success/10 text-success',
-  Pending: 'bg-warning/10 text-warning',
-  Overdue: 'bg-danger/10 text-danger',
-  Submitted: 'bg-blue-50 text-blue-700',
-  PendingVerification: 'bg-blue-50 text-blue-700',
-  Rejected: 'bg-danger/10 text-danger',
-  Reversed: 'bg-gray-100 text-gray-600',
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  Pending: 'Due',
-  Overdue: 'Overdue',
-  Submitted: 'Proof submitted',
-  PendingVerification: 'Awaiting verification',
-  Paid: 'Paid',
-  Rejected: 'Proof rejected',
-  Reversed: 'Payment reversed',
-};
-
 const money = (value: string | number): string =>
   `R ${Number(value).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -119,6 +95,40 @@ const formatDate = (dateString: string | null): string => {
 
 const effectiveStatus = (record: RentRecord): RentStatus => record.effective_status ?? record.status;
 
+const localPeriodKey = (date = new Date()): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+
+// Graceful fallback when the billing-periods endpoint is unavailable to a
+// tenant. Mirrors the minimal period states the UI needs from rent records so
+// receipts and proof submission remain reachable.
+const periodsFromRentRecords = (records: RentRecord[]): BillingPeriod[] => {
+  const currentKey = localPeriodKey();
+  const byKey = new Map<string, RentRecord>();
+  for (const record of records) {
+    const key = record.periodKey || (record.month_for ? record.month_for.slice(0, 7) : '');
+    if (key) byKey.set(key, record);
+  }
+  return [...byKey.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([periodKey, record]) => {
+      const paid = effectiveStatus(record) === 'Paid';
+      let state: string;
+      if (periodKey < currentKey) state = paid ? 'PAST_VIEW' : 'PAST_RESTRICTED';
+      else if (periodKey === currentKey) state = 'CURRENT';
+      else state = 'LOCKED';
+      return {
+        periodKey,
+        state,
+        actions: {
+          viewReceipt: true,
+          payNow: state === 'CURRENT',
+          unlockOn: state === 'LOCKED' ? `${periodKey}-01` : null,
+        },
+        summary: null,
+      };
+    });
+};
+
 const canSubmitProof = (record: RentRecord): boolean => {
   const status = effectiveStatus(record);
   return record.eft_upload_allowed === true
@@ -129,7 +139,7 @@ export default function TenantPayments() {
   const { user } = useAuth();
   const [data, setData] = useState<any>(null);
   const [periods, setPeriods] = useState<BillingPeriod[]>([]);
-  const [currentPeriodKey, setCurrentPeriodKey] = useState<string>('');
+  const [, setCurrentPeriodKey] = useState<string>('');
   const [selectedRecord, setSelectedRecord] = useState<RentRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -145,6 +155,7 @@ export default function TenantPayments() {
   const [proofSuccess, setProofSuccess] = useState('');
 
   const loadStatement = async () => {
+    setLoadError('');
     try {
       const [statement, periodList] = await Promise.allSettled([
         api.getTenantData(),
@@ -162,10 +173,13 @@ export default function TenantPayments() {
         setPeriods(periodList.value.periods ?? []);
         setCurrentPeriodKey(periodList.value.currentPeriodKey ?? '');
       } else {
-        console.error('Failed to load billing periods:', periodList.reason);
+        // The server-side period list is optional for rendering: fall back to
+        // the tenant's own rent records instead of breaking the payments page.
+        const fallbackRent = statement.status === 'fulfilled' && Array.isArray(statement.value?.rent)
+          ? statement.value.rent as RentRecord[]
+          : [];
+        setPeriods(periodsFromRentRecords(fallbackRent));
       }
-
-      setLoadError('');
     } catch (error) {
       console.error('Failed to load tenant statement:', error);
       setLoadError(error instanceof Error ? error.message : 'Could not load your statement.');
@@ -182,6 +196,11 @@ export default function TenantPayments() {
   const receipts: ReceiptRecord[] = Array.isArray(data?.receipts) ? data.receipts : [];
   const arrears: Arrears | null = data?.arrears ?? null;
 
+  const datePeriodKey = (monthFor: string): string => {
+    if (!monthFor) return '';
+    return monthFor.slice(0, 7); // 'YYYY-MM'
+  };
+
   // Index rent records by period key for quick lookup.
   const recordsByPeriod = useMemo(() => {
     const map = new Map<string, RentRecord>();
@@ -191,11 +210,6 @@ export default function TenantPayments() {
     }
     return map;
   }, [rentRecords]);
-
-  const datePeriodKey = (monthFor: string): string => {
-    if (!monthFor) return '';
-    return monthFor.slice(0, 7); // 'YYYY-MM'
-  };
 
   const openProofModal = (record: RentRecord) => {
     setProofRecord(record);
@@ -305,7 +319,6 @@ export default function TenantPayments() {
               ) : (
                 periods.map((period) => {
                   const record = recordsByPeriod.get(period.periodKey);
-                  const isCurrent = period.periodKey === currentPeriodKey;
                   const isLocked = period.state === 'LOCKED';
                   const isHidden = period.state === 'HIDDEN';
 

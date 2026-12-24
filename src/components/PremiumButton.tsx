@@ -6,6 +6,8 @@ interface PremiumButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'sm' | 'md';
+  loading?: boolean;
+  loadingText?: string;
 }
 
 export default function PremiumButton({
@@ -15,6 +17,9 @@ export default function PremiumButton({
   variant = 'primary',
   size = 'md',
   className = '',
+  loading = false,
+  loadingText,
+  disabled,
   ...props
 }: PremiumButtonProps) {
   const base = 'font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40';
@@ -31,10 +36,11 @@ export default function PremiumButton({
   return (
     <button
       {...props}
+      disabled={disabled || loading}
       className={`${base} ${sizes} ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
     >
       {icon && <span className="shrink-0">{icon}</span>}
-      <span>{children}</span>
+      <span>{loading && loadingText ? loadingText : children}</span>
     </button>
   );
 }

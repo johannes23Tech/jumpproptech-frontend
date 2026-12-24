@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowDownUp, ArrowLeft, ArrowRight, Bell, BedDouble, Building2, CalendarDays,
-  Check, CheckCircle2, ChevronDown, ChevronRight, Eye, EyeOff, HelpCircle, Compass, Crown,
+  Check, CheckCircle2, ChevronRight, Eye, EyeOff, HelpCircle, Compass, Crown,
   Filter, Heart, Home, KeyRound, LandPlot, Map, MapPin, MessageCircle,
   MoreHorizontal, Plus, Search, Send, Settings, ShieldCheck, SlidersHorizontal,
   Sparkles, Sun, UserRound, Wallet, X,

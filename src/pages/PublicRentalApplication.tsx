@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Calendar, CheckCircle2, Clock, FileText, Home, MapPin, Phone, ShieldCheck, User, XCircle } from 'lucide-react';
+import { AlertCircle, Calendar, CheckCircle2, Clock, FileText, ShieldCheck, User } from 'lucide-react';
 import { api } from '../utils/api';
 
 const formatRand = (value: number) =>
@@ -147,7 +147,7 @@ export default function PublicRentalApplication() {
 
     setSubmitting(true);
     try {
-      const result = await api.submitRentalApplication(form);
+      await api.submitRentalApplication(form);
       setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Your application could not be submitted.');

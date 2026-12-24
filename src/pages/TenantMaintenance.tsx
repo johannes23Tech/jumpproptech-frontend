@@ -1,6 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { api } from '../utils/api';
-import { Camera, Plus, Wrench, CheckCircle } from 'lucide-react';
+import { Camera, Plus, Wrench } from 'lucide-react';
 import { PageBanner, SubmitButton } from '../components/FormFeedback';
 
 export default function TenantMaintenance() {

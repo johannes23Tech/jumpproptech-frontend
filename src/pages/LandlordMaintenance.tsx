@@ -1,6 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { api } from '../utils/api';
-import { Wrench, Users, DollarSign, FileText, CheckCircle, Plus, ShieldCheck, X, Clock } from 'lucide-react';
+import { Wrench, Users, DollarSign, FileText, CheckCircle, Plus, ShieldCheck, Clock } from 'lucide-react';
 import PremiumButton from '../components/PremiumButton';
 import TiltCard from '../components/TiltCard';
 import { PageBanner, SubmitButton } from '../components/FormFeedback';
@@ -73,7 +73,7 @@ export default function LandlordMaintenance() {
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState('');
   const [attachmentError, setAttachmentError] = useState('');
-  const [uploadingAttachment, setUploadingAttachment] = useState(false);
+  const [, setUploadingAttachment] = useState(false);
 
   // Expense reversal
   const [isReverseModalOpen, setIsReverseModalOpen] = useState(false);
@@ -121,7 +121,6 @@ export default function LandlordMaintenance() {
 
   useEffect(() => { fetchData(); }, []);
 
-  const totalExpenses = financeData.expenses.reduce((sum, exp) => sum + Number(exp.amount), 0);
   const approvedExpenses = financeData.expenses
     .filter(e => e.approval_status === 'approved' && !e.reversed_at)
     .reduce((sum, e) => sum + Number(e.amount), 0);

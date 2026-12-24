@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CreditCard, Wallet, RefreshCw, Search, AlertCircle, CheckCircle2, ExternalLink } from 'lucide-react';
+import { RefreshCw, Search, ExternalLink } from 'lucide-react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { hasPermission } from '../config/roles';

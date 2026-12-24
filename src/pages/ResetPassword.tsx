@@ -55,9 +55,7 @@ export default function ResetPassword() {
         <div className="auth-card">
           <div className="auth-header">
             <div className="brand">
-              <div className="brand-mark">J</div>
-              <div className="brand-name">JUMP<span>PROPTECH</span></div>
-              <div className="brand-tagline">Property Management, Elevated.</div>
+              <img src="/192.png" alt="JUMP PROPTECH" className="brand-logo" />
             </div>
             <h1 className="auth-title">Reset your password</h1>
             <p className="auth-subtitle">Enter your new password below.</p>

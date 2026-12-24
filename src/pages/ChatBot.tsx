@@ -3,19 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   Send,
   Bot,
-  User as UserIcon,
   CheckCircle2,
   X as XIcon,
   AlertTriangle,
   Clock,
   Menu,
-  ArrowLeft,
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
-import { hasPermission } from '../config/roles';
-import PremiumButton from '../components/PremiumButton';
-import Modal from '../components/Modal';
 
 type ChatMessage = {
   id: number;
@@ -37,8 +32,7 @@ export default function ChatBot() {
   const navigate = useNavigate();
   const { channel } = useParams();
 
-  const canManage = hasPermission(user, 'contracts.manage') || hasPermission(user, 'applications.review');
-  const isStaff = Boolean(user && user.user_id);
+  const isStaff = Boolean(user && user.id);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -108,7 +102,7 @@ export default function ChatBot() {
       const result = await api.sendChatMessage({
         message: text,
         channel: (channel as 'web' | 'whatsapp' | 'sms') || 'web',
-        user_id: isStaff ? (user as any).user_id : undefined,
+        user_id: isStaff ? (user as any).id : undefined,
         email: isStaff ? (user as any).email : undefined,
       });
 

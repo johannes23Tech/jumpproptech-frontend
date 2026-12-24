@@ -170,10 +170,21 @@ input {
 }
 
 .brand {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   margin-bottom: 4px;
+}
+
+.brand-logo {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  display: block;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35);
 }
 
 .brand-mark {
@@ -619,6 +630,10 @@ input:-webkit-autofill:focus {
   }
   .auth-card {
     padding: 44px 36px 52px;
+  }
+  .brand-logo {
+    width: 88px;
+    height: 88px;
   }
   .brand-mark {
     width: 40px;

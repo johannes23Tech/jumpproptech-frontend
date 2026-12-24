@@ -242,18 +242,6 @@ export default function Messages() {
     listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [activeMessages.length, isProcessing, activeId]);
 
-  const upsertConversation = (conv: Conversation) => {
-    setConversations((prev) => {
-      const idx = prev.findIndex((c) => String(c.id) === String(conv.id));
-      if (idx === -1) return [conv, ...prev];
-      const next = [...prev];
-      next[idx] = { ...next[idx], ...conv };
-      // move updated to top
-      const [item] = next.splice(idx, 1);
-      return [item, ...next];
-    });
-  };
-
   const startNewConversation = () => {
     const draft: Conversation = { id: localId('draft'), title: 'New conversation', createdAt: nowIso(), updatedAt: nowIso(), isLocal: true, messages: [], messagesLoaded: true };
     setConversations((prev) => [draft, ...prev.filter((c) => !(c.isLocal && (c.messages?.length || 0) === 0))]);
@@ -390,7 +378,6 @@ export default function Messages() {
         const baseList = withoutDraft.some((c) => String(c.id) === String(targetId)) ? withoutDraft : [serverConv || active, ...withoutDraft];
         return baseList.map((c) => {
           if (String(c.id) !== String(targetId)) return c;
-          const msgs = (c.messages || []).filter((m) => String(m.id) !== String(tempUser.id));
           // if this was the draft being replaced, msgs came from draft state in closure? ensure we use current active messages snapshot
           const baseMsgs = (String(c.id) === String(active.id) ? (c.messages || []) : (c.messages || [])).filter((m) => String(m.id) !== String(tempUser.id));
           const merged = [...baseMsgs, userMsg, ...(assistantMsg ? [assistantMsg] : [])];

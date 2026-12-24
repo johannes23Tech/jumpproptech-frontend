@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Building2, ChevronRight, Home, QrCode, XCircle } from 'lucide-react';
+import { AlertCircle, Building2, ChevronRight, QrCode, XCircle } from 'lucide-react';
 import { api } from '../utils/api';
 
 const formatRand = (value: number) =>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, Calendar, CheckCircle2, Clock, User, XCircle } from 'lucide-react';
+import { AlertCircle, Calendar, CheckCircle2 } from 'lucide-react';
 import { api } from '../utils/api';
 
 type ViewingSlot = {

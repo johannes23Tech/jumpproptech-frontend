@@ -332,7 +332,7 @@ export function formToPayload(form: ContractForm): ContractPayload {
 
 export function payloadToForm(payload: ContractPayload, contract?: Contract | null): Partial<ContractForm> {
   const next: Partial<ContractForm> = {};
-  const s = (value: string | undefined | null) => (value ? String(value) : '');
+  const s = (value: string | number | undefined | null) => (value ? String(value) : '');
   next.originalReference = s(payload.agreement?.reference || payload.renewal?.original_reference);
   next.agreementDate = s(payload.agreement?.agreement_date);
   next.commencementDate = s(contract?.commencement_date || payload.agreement?.commencement_date);

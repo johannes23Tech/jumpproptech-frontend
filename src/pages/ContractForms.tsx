@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { QrCode, Copy, Check, RefreshCw, FileText, XCircle, ExternalLink } from 'lucide-react';
+import { Copy, Check, RefreshCw, FileText, XCircle, ExternalLink } from 'lucide-react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { hasPermission } from '../config/roles';
@@ -23,7 +22,6 @@ type ContractForm = {
 export default function ContractForms() {
   const { user } = useAuth();
   const canManage = hasPermission(user, 'contracts.manage');
-  const canView = hasPermission(user, 'contracts.view');
 
   const [forms, setForms] = useState<ContractForm[]>([]);
   const [loading, setLoading] = useState(true);

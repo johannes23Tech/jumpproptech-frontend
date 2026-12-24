@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Bell, CheckCircle2, Mail, Phone, RefreshCw } from 'lucide-react';
+import { Bell, Mail, Phone } from 'lucide-react';
 import { api } from '../utils/api';
-import { useAuth } from '../context/AuthContext';
-import { hasPermission } from '../config/roles';
-import PremiumButton from '../components/PremiumButton';
-import { PageBanner } from '../components/FormFeedback';
 
 type Notification = {
   id: number;
@@ -40,9 +36,6 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export default function Notifications() {
-  const { user } = useAuth();
-  const canManage = hasPermission(user, 'notifications.manage');
-  const userId = user?.user_id;
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
