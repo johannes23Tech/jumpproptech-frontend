@@ -219,7 +219,7 @@ function AppRoutes() {
       <Routes>
         {/* Entry: a single animated logo reveal, then straight into the app. */}
         <Route path="/" element={<LogoReveal />} />
-        {/* Retired public/marketplace screens. Any old link falls back to the reveal. */}
+        {/* Retired public screens. Any old link falls back to the reveal. */}
         <Route path="/explore" element={<Navigate to="/" replace />} />
         <Route path="/paywall" element={<Navigate to="/" replace />} />
         <Route path="/login" element={user ? <Navigate to={signedInHome} replace /> : <Login />} />

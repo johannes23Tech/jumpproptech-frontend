@@ -2,7 +2,7 @@
 
 Jump PropTech is the internal, mobile-first property-management PWA for JUMP Living's company-owned rental portfolio in South Africa. It is built with React, TypeScript, Vite, Tailwind CSS, and Lucide icons, and is deployed to Vercel.
 
-The app opens on a white animated JUMP PROPTECH logo reveal and then routes straight to staff or tenant sign-in. The earlier public marketplace, onboarding, landlord/agency self-registration and subscription-paywall screens have been removed from the app. Their dormant source files are retained but are no longer routed or bundled.
+The app opens on a white animated JUMP PROPTECH logo reveal and then routes straight to staff or tenant sign-in. The earlier public marketplace, onboarding, landlord/agency self-registration and subscription-paywall screens have been removed from the app and source tree.
 
 ## Run locally
 
@@ -23,15 +23,15 @@ The local Vite server proxies `/api` to the Jump PropTech API. Production uses t
 - `src/theme.css` — shared luxury black-and-gold design tokens.
 - `src/components/AnimatedAuthBackground.tsx` and `animated-auth-background.css` — reusable login/sign-up-only wave backdrop and motion.
 - `public/icons/icon-512.png` — supplied Jump JL logo used in the intro, reveal, and account screens.
-- `src/marketplace/*` — dormant marketplace source retained for history only; not routed or bundled.
+- `src/marketplace/*` has been removed; the retired marketplace is no longer part of the source tree.
 
 ## Design and content
 
-The luxury black-and-gold palette lives in `src/theme.css`; component-specific responsive styles live in `src/marketplace/marketplace.css`. Update sample content in `src/marketplace/data.ts`. The muted text token is slightly lighter than the original brief's value to preserve readable contrast on dark surfaces.
+The luxury black-and-gold palette lives in `src/theme.css`. The muted text token is slightly lighter than the original brief's value to preserve readable contrast on dark surfaces.
 
-Login and sign-up share `src/components/AnimatedAuthBackground.tsx`. To use the supplied wave artwork, add or replace `public/login-bg.jpg`; until then, the component's CSS gold-wave treatment remains visible. Change `--auth-animation-duration` in `src/components/animated-auth-background.css` to adjust the 8-second drift, shimmer, and particle loop. The background respects `prefers-reduced-motion` and appears only on login/sign-up, not after authentication. Property photography is illustrative Unsplash content; the image host is allowed by `vercel.json` CSP.
+Login and sign-up share `src/components/AnimatedAuthBackground.tsx`. To use the supplied wave artwork, add or replace `public/login-bg.jpg`; until then, the component's CSS gold-wave treatment remains visible. Change `--auth-animation-duration` in `src/components/animated-auth-background.css` to adjust the 8-second drift, shimmer, and particle loop. The background respects `prefers-reduced-motion` and appears only on login/sign-up, not after authentication.
 
-The prototype marks sample listings, agents, ratings, messages, booking requests, and plans as illustrative. Favourites, listing drafts, and landlord/agency registration drafts persist locally. No payment is taken and demo chats, reports, and viewing requests are not sent externally. Google and Apple buttons are disabled because no identity providers are configured. Public registration creates tenant accounts only; landlord and agency setup remains a separate local draft until a public business-account endpoint is connected.
+Google and Apple buttons are disabled because no identity providers are configured.
 
 ## Assumptions
 
