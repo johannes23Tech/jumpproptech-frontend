@@ -266,9 +266,14 @@ function AppRoutes() {
         <Route path="/payments" element={<ProtectedRoute><TenantPayments /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><TenantProfile /></ProtectedRoute>} />
 
-        <Route path="/maintenance" element={ ProtectedRoute }>
-          {isTenant ? <TenantMaintenance /> : <OwnerRoute><StaffMaintenanceRoute><LandlordMaintenance /></StaffMaintenanceRoute></OwnerRoute>}
-        </Route>
+        <Route
+          path="/maintenance"
+          element={
+            <ProtectedRoute>
+              {isTenant ? <TenantMaintenance /> : <OwnerRoute><StaffMaintenanceRoute><LandlordMaintenance /></StaffMaintenanceRoute></OwnerRoute>}
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/messages" element={<ProtectedRoute>{isTenant ? <Messages /> : <MessagesRoute><Messages /></MessagesRoute>}</ProtectedRoute>} />
         <Route path="/messages/:tenantId" element={<ProtectedRoute>{isTenant ? <Messages /> : <MessagesRoute><Messages /></MessagesRoute>}</ProtectedRoute>} />
