@@ -30,12 +30,14 @@ export default function VerifyEmailOtp() {
   }, [secondsLeft > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Send the verification code once the screen opens.
+  const initialSendRef = useRef(false);
   useEffect(() => {
-    if (email) {
-      api.sendEmailOtp(email).catch(() => {
-        // The screen still allows the user to retry via "Resend code".
-      });
-    }
+    if (!email || initialSendRef.current) return;
+    initialSendRef.current = true;
+    api.sendEmailOtp(email).catch((err: any) => {
+      // The screen still allows the user to retry via "Resend code".
+      setToast({ type: 'error', message: err?.message || 'Could not send the verification code.' });
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -77,7 +79,8 @@ export default function VerifyEmailOtp() {
     setSendLoading(true);
     setToast(null);
     try {
-      await api.sendEmailOtp(email);
+      const res = await api.sendEmailOtp(email);
+      setToast({ type: 'success', message: res?.message || 'Verification code sent.' });
       // Restart the countdown.
       setSecondsLeft(OTP_EXPIRY_SECONDS);
     } catch (err: any) {
