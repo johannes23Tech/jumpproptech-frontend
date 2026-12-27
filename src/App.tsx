@@ -10,6 +10,7 @@ import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import VerifyEmailOtp from './pages/VerifyEmailOtp';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import Layout from './components/Layout';
 
 // LAZY LOAD PAGES (Code Splitting)
@@ -52,7 +53,6 @@ const MarketingQr = lazy(() => import('./pages/MarketingQr'));
 const ContractForms = lazy(() => import('./pages/ContractForms'));
 const CardMachinePayment = lazy(() => import('./pages/CardMachinePayment'));
 
-// Public onboarding (no session required)
 const PublicAvailableUnits = lazy(() => import('./pages/PublicAvailableUnits'));
 const PublicViewingBooking = lazy(() => import('./pages/PublicViewingBooking'));
 const PublicContractForm = lazy(() => import('./pages/PublicContractForm'));
@@ -188,7 +188,13 @@ const MessagesRoute = ({ children }: { children: ReactNode }) => {
   return <>{children}</>;
 };
 
-function StaffHomeDashboard() {
+const MessagesRoute2 = ({ children }: { children: ReactNode }) => {
+  const { user } = useAuth();
+  if (!hasPermission(user, 'messages.view') && !hasPermission(user, 'flux.use')) return <Navigate to="/manage" />;
+  return <>{children}</>;
+};
+
+const StaffHomeDashboard = () => {
   const { user } = useAuth();
   const role = effectiveStaffRole(user);
   if (isSuperAdminUser(user)) return <Navigate to="/control-center" replace />;
@@ -207,10 +213,9 @@ function StaffHomeDashboard() {
     case 'property_manager':
       return <PropertyManagerDashboard />;
     default:
-      // Dedicated dashboards for operational staff; safe fallback for unknown staff
       return <PropertyManagerDashboard />;
   }
-}
+};
 
 function AppRoutes() {
   const { user } = useAuth();
@@ -237,9 +242,10 @@ function AppRoutes() {
         <Route path="/paywall" element={<Navigate to="/" replace />} />
         <Route path="/login" element={user ? <Navigate to={signedInHome} replace /> : <Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/verify-email-otp" element={<VerifyEmailOtp />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        {/* Public, unit-scoped QR onboarding. Never requires a session. */}
+        <Route path="/verify-email-otp" element={<VerifyEmailOtp />} />
+        {/* Public onboarding (no session required) */}
         <Route path="/apply/:token" element={<Onboarding />} />
         {/* Public marketing QR flow: available units → viewing → digital contract. */}
         <Route path="/apply-units" element={<PublicAvailableUnits />} />
@@ -251,33 +257,34 @@ function AppRoutes() {
         <Route path="/apply-application/:token" element={<PublicRentalApplication />} />
         {/* Public tenant invitation activation (no session). */}
         <Route path="/activate-invitation/:token" element={<TenantInvitationActivation />} />
-        
+
         {/* Role-based home dashboards */}
         <Route path="/manage" element={<ProtectedRoute>{isTenant ? <TenantDashboard /> : <StaffHomeDashboard />}</ProtectedRoute>} />
         <Route path="/tenant-dashboard" element={<ProtectedRoute><TenantDashboard /></ProtectedRoute>} />
-        
+
         <Route path="/documents" element={<ProtectedRoute><TenantDocuments /></ProtectedRoute>} />
         <Route path="/payments" element={<ProtectedRoute><TenantPayments /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><TenantProfile /></ProtectedRoute>} />
 
-        <Route path="/maintenance" element={
-          <ProtectedRoute>
-            {isTenant ? <TenantMaintenance /> : <OwnerRoute><StaffMaintenanceRoute><LandlordMaintenance /></StaffMaintenanceRoute></OwnerRoute>}
-          </ProtectedRoute>
-        } />
+        <Route path="/maintenance" element={ ProtectedRoute }>
+          {isTenant ? <TenantMaintenance /> : <OwnerRoute><StaffMaintenanceRoute><LandlordMaintenance /></StaffMaintenanceRoute></OwnerRoute>}
+        </Route>
 
         <Route path="/messages" element={<ProtectedRoute>{isTenant ? <Messages /> : <MessagesRoute><Messages /></MessagesRoute>}</ProtectedRoute>} />
         <Route path="/messages/:tenantId" element={<ProtectedRoute>{isTenant ? <Messages /> : <MessagesRoute><Messages /></MessagesRoute>}</ProtectedRoute>} />
 
         <Route path="/properties" element={<ProtectedRoute><OwnerRoute><PropertiesRoute><Properties /></PropertiesRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/properties/:id/edit" element={<ProtectedRoute><OwnerRoute><PropertiesRoute><PropertiesManageRoute><EditProperty /></PropertiesManageRoute></PropertiesRoute></OwnerRoute></ProtectedRoute>} />
+
         <Route path="/units" element={<ProtectedRoute><OwnerRoute><UnitsRoute><Units /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/marketing-qr" element={<ProtectedRoute><OwnerRoute><UnitsRoute><QrRoute><MarketingQr /></QrRoute></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+
         <Route path="/contract-forms" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractForms /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/card-machine-payment" element={<ProtectedRoute><OwnerRoute><UnitsRoute><CardMachinePayment /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/contract-generator" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ContractGenerator /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute><OwnerRoute><UnitsRoute><Notifications /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/chatbot" element={<ProtectedRoute><OwnerRoute><UnitsRoute><ChatBot /></UnitsRoute></OwnerRoute></ProtectedRoute>} />
+
         <Route path="/tenants" element={<ProtectedRoute><OwnerRoute><TenantsRoute><Tenants /></TenantsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/applications" element={<ProtectedRoute><OwnerRoute><ApplicationsRoute><Applications /></ApplicationsRoute></OwnerRoute></ProtectedRoute>} />
         <Route path="/tenancy" element={<ProtectedRoute><OwnerRoute><TenancyRoute><Tenancy /></TenancyRoute></OwnerRoute></ProtectedRoute>} />

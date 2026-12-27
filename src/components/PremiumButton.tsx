@@ -22,7 +22,7 @@ export default function PremiumButton({
   disabled,
   ...props
 }: PremiumButtonProps) {
-  const base = 'font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40';
+  const base = 'font-bold uppercase tracked-wider rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/40';
   const sizes = size === 'sm'
     ? 'text-[11px] md:text-xs py-2.5 px-4'
     : 'text-xs md:text-sm py-3 px-6';
