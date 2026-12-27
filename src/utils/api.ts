@@ -2,18 +2,201 @@ import { validateImageFile } from './security';
 
 const API_URL = import.meta.env.DEV ? '/api' : 'https://jumpproptech-api.onrender.com/api';
 
+// ============================================================================
+// API Gateway / HTTPS / Rate Limiting / Caching
+// ============================================================================
+//
+// All API traffic funnels through fetchWithNetworkError, which is the single
+// chokepoint used by every api.* method. That keeps the gateway, HTTPS,
+// rate-limiting and caching concerns in one place without touching every call
+// site.
+//
+// NOTE: A true API gateway, server-side rate-limit enforcement and HTTPS
+// termination are backend/infrastructure concerns (they must be configured on
+// the gateway/API host, e.g. the Render service or a gateway in front of it).
+// This layer is the frontend client side: it routes through one gateway URL,
+// refuses non-HTTPS traffic in production, throttles outgoing requests so the
+// app never hammers the API, caches GET responses with a short TTL, and retries
+// with backoff when the gateway signals 429/5xx.
+
+// Resolve the absolute gateway URL for a request input (string | URL | Request).
+function resolveGatewayUrl(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.toString();
+  return input.url;
+}
+
+// In production, refuse to send API traffic over anything but HTTPS. Relative
+// proxy paths (/api) are allowed in development via the Vite proxy (whose
+// target is already HTTPS).
+function assertHttps(url: string) {
+  if (import.meta.env.PROD && !url.startsWith('https://') && !url.startsWith('/')) {
+    throw new Error('API requests must use HTTPS.');
+  }
+}
+
+// --- Client-side rate limiting (token bucket) --------------------------------
+//
+// Protects the gateway from being hammered by rapid UI interactions. Defaults
+// to 30 requests per 10 seconds per endpoint path, burst of 30. Override via
+// env vars if the backend gateway has stricter limits.
+const RATE_MAX =
+  Number(import.meta.env.VITE_API_RATE_MAX ?? '30') || 30;
+const RATE_REFILL_PER_MS =
+  (Number(import.meta.env.VITE_API_RATE_PER_MS ?? '10000') || 10000) / RATE_MAX;
+
+interface TokenBucket {
+  tokens: number;
+  lastRefill: number;
+}
+
+const rateLimitBuckets = new Map<string, TokenBucket>();
+
+function rateLimitKey(url: string, method?: string): string {
+  const m = (method ?? 'GET').toUpperCase();
+  // Group by path so different query strings share one bucket.
+  return `${m}|${url.split('?')[0]}`;
+}
+
+function allowRequest(key: string): boolean {
+  const now = Date.now();
+  let b = rateLimitBuckets.get(key);
+  if (!b) {
+    b = { tokens: RATE_MAX, lastRefill: now };
+    rateLimitBuckets.set(key, b);
+  }
+  const elapsed = now - b.lastRefill;
+  b.tokens = Math.min(RATE_MAX, b.tokens + elapsed / RATE_REFILL_PER_MS);
+  b.lastRefill = now;
+  if (b.tokens < 1) return false;
+  b.tokens -= 1;
+  return true;
+}
+
+function clearRateLimitBuckets() {
+  rateLimitBuckets.clear();
+}
+
+// --- Response caching (GET only, short self-healing TTL) ---------------------
+interface CacheEntry {
+  data: any;
+  expiry: number;
+}
+
+const responseCache = new Map<string, CacheEntry>();
+const DEFAULT_CACHE_TTL_MS = 30_000; // 30 seconds
+
+function cacheKey(method: string, url: string): string {
+  return `${method.toUpperCase()}|${url.split('?')[0]}`;
+}
+
+function getCached(key: string): any | null {
+  const entry = responseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiry) {
+    responseCache.delete(key);
+    return null;
+  }
+  return entry.data;
+}
+
+function setCached(key: string, data: any, ttlMs: number = DEFAULT_CACHE_TTL_MS) {
+  responseCache.set(key, { data, expiry: Date.now() + ttlMs });
+}
+
+function invalidateCacheByPrefix(prefix: string) {
+  for (const key of responseCache.keys()) {
+    if (key.includes(prefix)) responseCache.delete(key);
+  }
+}
+
+function clearCache() {
+  responseCache.clear();
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// --- fetch with gateway, HTTPS, rate limit, cache and retry ------------------
+
 const fetchWithNetworkError = async (
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<Response> => {
-  try {
-    return await globalThis.fetch(input, init);
-  } catch (error) {
-    if (error instanceof TypeError) {
-      throw new Error('Could not reach the service. Check your connection and try again.');
-    }
-    throw error;
+  const url = resolveGatewayUrl(input);
+  assertHttps(url);
+
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const key = rateLimitKey(url, method);
+
+  // Client-side rate limiting: fail fast and gracefully instead of hammering.
+  if (!allowRequest(key)) {
+    throw new Error('Too many requests. Please wait a moment and try again.');
   }
+
+  // Serve cached GET responses.
+  if (method === 'GET') {
+    const ck = cacheKey(method, url);
+    const cached = getCached(ck);
+    if (cached !== null) {
+      return new Response(JSON.stringify(cached), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'X-Cache': 'HIT' },
+      });
+    }
+  }
+
+  let res: Response;
+  let lastError: unknown;
+  const maxAttempts = 4;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      res = await globalThis.fetch(url, init);
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxAttempts - 1) {
+        await sleep(Math.min(1000 * Math.pow(2, attempt), 8000));
+        continue;
+      }
+      if (err instanceof TypeError) {
+        throw new Error('Could not reach the service. Check your connection and try again.');
+      }
+      throw err;
+    }
+
+    // Retry on rate-limit (429) or server errors (5xx), honoring Retry-After.
+    if (res.status === 429 || res.status >= 500) {
+      const retryAfter = res.headers.get('Retry-After');
+      const delay = retryAfter
+        ? parseInt(retryAfter, 10) * 1000
+        : Math.min(1000 * Math.pow(2, attempt), 8000);
+      lastError = new Error(`Request failed (${res.status}).`);
+      if (attempt < maxAttempts - 1) {
+        await sleep(delay);
+        continue;
+      }
+    }
+    break;
+  }
+
+  // Cache successful GET responses.
+  if (res.ok && method === 'GET') {
+    try {
+      const clone = res.clone();
+      const data = await clone.json();
+      setCached(cacheKey(method, url), data);
+    } catch {
+      // Ignore uncacheable bodies.
+    }
+  }
+
+  // Invalidate related GET caches after a successful mutation so subsequent
+  // reads don't serve stale data (short TTL is the primary freshness guard).
+  if (res.ok && method !== 'GET') {
+    invalidateCacheByPrefix(url.split('?')[0]);
+  }
+
+  return res;
 };
 
 const getHeaders = () => {
