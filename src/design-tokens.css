@@ -1,0 +1,98 @@
+/* ==========================================================================
+   JUMP PROPTECH — Unified Design Tokens
+   Single source of truth shared by auth screens and back-office UI.
+   Edit here to update the visual language everywhere.
+   ========================================================================== */
+
+:root {
+  /* ---------- Colour ---------- */
+  --color-ink: #0a0a0a;
+  --color-black: #171717;
+  --color-charcoal: #171717;
+
+  --color-ivory: #f8f6f1;
+  --color-ivory-dark: #f2ece1;
+  --color-surface: #ffffff;
+
+  --color-gold: #c5a46d;
+  --color-gold-dark: #9a7842;
+  --color-gold-soft: #eaddc8;
+  --color-gold-light: #d9bd83;
+
+  --color-text: #1a1a1a;
+  --color-text-muted: #6b6b6b;
+  --color-text-soft: #8a7f5e;
+  --color-border: #e8e4d8;
+  --color-border-focus: #c5a46d;
+
+  --color-error: #a3322e;
+  --color-error-soft: #f5e7e6;
+  --color-success: #2f6b3a;
+  --color-success-soft: #e9f2ea;
+
+  /* ---------- Layout / spacing (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ---------- Radii ---------- */
+  --radius: 1rem;            /* legacy alias used by auth.css */
+  --radius-sm: 0.625rem;     /* 10px */
+  --radius-md: 1rem;         /* 16px */
+  --radius-lg: 1.25rem;      /* 20px */
+  --radius-xl: 1.5rem;       /* 24px */
+  --radius-full: 9999px;
+
+  /* ---------- Shadows ---------- */
+  --shadow: var(--shadow-card);            /* legacy alias used by auth.css */
+  --shadow-card: 0 1px 2px rgba(10, 10, 10, 0.04), 0 8px 24px -12px rgba(10, 10, 10, 0.12);
+  --shadow-raised: 0 2px 6px rgba(10, 10, 10, 0.05), 0 18px 40px -18px rgba(10, 10, 10, 0.22);
+  --shadow-gold: 0 4px 14px rgba(197, 160, 89, 0.35);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+
+  /* ---------- Typography ---------- */
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  --fs-display: 2.5rem;
+  --fs-brand: 1.75rem;   /* 28px */
+  --fs-title: 1.625rem;  /* 26px */
+  --fs-subtitle: 0.9375rem; /* 15px */
+  --fs-body: 0.9375rem;
+  --fs-label: 0.8125rem; /* 13px */
+  --fs-button: 1rem;     /* 16px */
+  --fs-hint: 0.75rem;    /* 12px */
+  --fs-small: 0.8125rem; /* 13px */
+  --fs-timer: 0.875rem;  /* 14px */
+
+  --lh-tight: 1.25;
+  --lh-normal: 1.6;
+  --lh-relaxed: 1.65;
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ---------- Layering ---------- */
+  --z-base: 0;
+  --z-sticky: 30;
+  --z-dropdown: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* ---------- Breakpoints ---------- */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+}

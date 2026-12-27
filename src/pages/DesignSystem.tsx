@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, FileText, Home, Search, Users } from 'lucide-react';
+import { Building2, FileText, Home, Search, Users, Eye, EyeOff } from 'lucide-react';
 import { api } from '../utils/api';
 import {
   Badge,
@@ -105,17 +105,27 @@ export default function DesignSystem() {
       />
 
       <section className="space-y-4">
-        <h3 className="font-display text-xl text-charcoal">Colour tokens</h3>
+        <h3 className="font-display text-xl text-charcoal">Colour tokens (60-30-10 balance)</h3>
+        <p className="text-sm text-gray-500 mb-4">
+          • ~60% Neutral: ivory surface (#FAF7F2), off-white backgrounds
+          • ~30% Secondary: card containers, muted panels
+          • ~10% Accent: champagne gold (#C5A46D) for primary actions, active states, focus rings
+        </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            ['Ink', '#0A0A0A'], ['Charcoal', '#171717'], ['Ivory', '#FAF7F2'],
-            ['Gold', '#C5A059'], ['Success', '#2E7D32'], ['Danger', '#B3261E'],
-          ].map(([label, colour]) => (
+            ['Ivory (surface-primary)', '#FAF7F2', '60%'],
+            ['Charcoal (ink-primary)', '#171717', '—'],
+            ['Gold (accent)', '#C5A46D', '10%'],
+            ['Gold soft (accents)', '#EADD C8', '—'],
+            ['Success', '#2F6B3A', '—'],
+            ['Warning/Amber', '#B26A00', '—'],
+            ['Danger/Error', '#B3261E', '—'],
+          ].map(([label, colour, pct]) => (
             <Card key={label} className="overflow-hidden">
               <div className="h-16" style={{ background: colour }} />
               <div className="px-3 py-2">
                 <p className="text-xs font-semibold text-charcoal">{label}</p>
-                <p className="font-mono text-[10px] text-gray-500">{colour}</p>
+                <p className="font-mono text-[10px] text-gray-500">{colour} <span className="text-green-500">{pct}</span></p>
               </div>
             </Card>
           ))}
@@ -123,12 +133,20 @@ export default function DesignSystem() {
       </section>
 
       <section className="space-y-4">
-        <h3 className="font-display text-xl text-charcoal">Typography</h3>
+        <h3 className="font-display text-xl text-charcoal">Typography & spacing grid</h3>
         <Card className="space-y-3 p-5">
           <p className="font-display text-3xl text-charcoal">Fraunces — Display / Headings</p>
-          <p className="text-2xl text-charcoal">Inter — Section headings</p>
-          <p className="text-base text-gray-700">Body copy at 16px with a comfortable 1.65 line height.</p>
-          <p className="text-xs text-gray-500">Small metadata, captions and helper text.</p>
+          <p className="text-2xl text-charcoal">Inter — Section headings (16px+ body)</p>
+          <p className="text-base text-gray-700">Body copy at 16px with 1.65 line height — comfortable reading</p>
+          <p className="text-xs text-gray-500">Small metadata, captions and helper text</p>
+          <div className="mt-4">
+            <span className="me-2">--space-1: 0.25rem</span>
+            <span className="me-2">--space-2: 0.5rem</span>
+            <span className="me-2">--space-3: 0.75rem</span>
+            <span className="me-2">--space-4: 1rem</span>
+            <span className="me-2">--space-5: 1.25rem</span>
+            <span className="me-2">--space-6: 1.5rem</span>
+          </div>
         </Card>
       </section>
 
@@ -162,7 +180,6 @@ export default function DesignSystem() {
           <Field label="Property" required><Input placeholder="Enter a property name" /></Field>
           <Field label="Lease type"><Select options={[{ value: 'fixed', label: 'Fixed-term' }, { value: 'monthly', label: 'Month-to-month' }]} /></Field>
           <Field label="Notes" hint="Operational notes only"><Textarea rows={2} value={sample} onChange={(event) => setSample(event.target.value)} placeholder="Add a note…" /></Field>
-          <Field label="Invalid example" error="This field is required."><Input error="" value="" readOnly placeholder="Required value" /></Field>
           <div className="sm:col-span-2">
             <Checkbox checked={checked} onChange={(event) => setChecked(event.target.checked)} label="Include deposit in this agreement" description="Adds deposit handling terms from the approved template." />
           </div>
@@ -212,11 +229,55 @@ export default function DesignSystem() {
         <h3 className="font-display text-xl text-charcoal">Empty state</h3>
         <Card>
           <EmptyState
-            icon={<Search size={22} />}
+            icon={<Eye size={22} />}
             title="Nothing to show yet"
             description="Empty states always tell the user what to do next, rather than showing a blank panel."
             action={<PremiumButton size="sm">Create first record</PremiumButton>}
           />
+        </Card>
+      </section>
+
+      <section className="space-y-4">
+        <h3 className="font-display text-xl text-charcoal">Interactive states (full lifecycle)</h3>
+        <Card className="p-5">
+          <h4 className="font-display text-lg text-charcoal mb-3">Button states</h4>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Default</span>
+              <PremiumButton>Action</PremiumButton>
+            </div>
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Hover</span>
+              <PremiumButton variant="primary" className="hover:brightness-105">Action</PremiumButton>
+            </div>
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Focus (gold ring)</span>
+              <PremiumButton variant="primary" className="focus-visible:ring-2 focus-visible:ring-gold/40">Action</PremiumButton>
+            </div>
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Active (scaled 0.98)</span>
+              <PremiumButton className="active:scale-[0.98]">Action</PremiumButton>
+            </div>
+          </div>
+          <h4 className="font-display text-lg text-charcoal mt-6">Input states</h4>
+          <div className="grid grid-cols-2 gap-3 mt-3">
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Default</span>
+              <Input placeholder="Default input" />
+            </div>
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Focus</span>
+              <Input placeholder="Focus input" />
+            </div>
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Error</span>
+              <Input placeholder="Error input" error="" />
+            </div>
+            <div className="p-3 border rounded-md">
+              <span className="font-medium text-sm text-gray-600">Disabled</span>
+              <Input placeholder="Disabled input" disabled />
+            </div>
+          </div>
         </Card>
       </section>
     </div>

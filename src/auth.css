@@ -1,52 +1,8 @@
 /* ==========================================================================
    JUMP PROPTECH — Authentication design system
    Brand: ivory #F8F6F1 | black #171717 | champagne gold #C5A46D
+   Colours, spacing, radii, shadows and type now come from design-tokens.css.
    ========================================================================== */
-
-:root {
-  /* Brand */
-  --color-ivory: #F8F6F1;
-  --color-black: #171717;
-  --color-black-rgb: 23, 23, 23;
-  --color-gold: #C5A46D;
-  --color-gold-dark: #9a7842;
-  --color-gold-soft: #eaddc8;
-
-  /* UI */
-  --color-surface: #ffffff;
-  --color-text: #1a1a1a;
-  --color-text-muted: #6b6b6b;
-  --color-text-soft: #8a7f5e;
-  --color-border: #e8e4d8;
-  --color-border-focus: #C5A46D;
-  --color-error: #a3322e;
-  --color-error-soft: #f5e7e6;
-  --color-success: #2f6b3a;
-  --color-success-soft: #e9f2ea;
-
-  /* Layout */
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 24px 48px -14px rgba(0, 0, 0, 0.10);
-  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.04);
-
-  /* Typography */
-  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-
-  --fs-brand: 28px;
-  --fs-title: 26px;
-  --fs-subtitle: 15px;
-  --fs-body: 15px;
-  --fs-label: 13px;
-  --fs-button: 16px;
-  --fs-hint: 12px;
-  --fs-small: 13px;
-  --fs-timer: 14px;
-
-  --lh-tight: 1.25;
-  --lh-normal: 1.6;
-}
 
 /* ------------------------------------------------------------------ reset */
 *,
@@ -129,29 +85,32 @@ input {
   flex: 1;
 }
 
+/* ------------------------------------------------------------------ auth shell */
 .auth-wrap {
   flex: 1;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: 16px;
   overflow-y: auto;
+  min-height: 100vh;
 }
 
 /* ------------------------------------------------------------------ card */
 .auth-card {
   width: 100%;
-  max-width: 430px;
+  max-width: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 32px 24px 40px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 24px 20px 32px;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 20px;
   position: relative;
+  overflow: hidden;
 }
 
 .loggedin-card {
@@ -664,11 +623,13 @@ input:-webkit-autofill:focus {
 /* ------------------------------------------------------------------ desktop */
 @media (min-width: 560px) {
   .auth-wrap {
-    align-items: center;
-    justify-content: center;
+    padding: 32px 16px;
   }
   .auth-card {
-    padding: 44px 36px 52px;
+    max-width: 430px;
+    border-radius: var(--radius-lg);
+    padding: 32px 28px 44px;
+    gap: 26px;
   }
   .brand-logo {
     width: 88px;
@@ -700,5 +661,21 @@ input:-webkit-autofill:focus {
   }
   .auth-wrap {
     padding: 0;
+    min-height: 100vh;
+  }
+}
+
+/* ------------------------------------------------------------------ touch targets */
+@media (max-width: 639px) {
+  .auth-card {
+    padding: 20px 16px 28px;
+    gap: 16px;
+    border-radius: var(--radius-md);
+  }
+  .auth-title {
+    font-size: var(--fs-title);
+  }
+  .btn {
+    min-height: 52px; /* >= 44px touch target */
   }
 }
