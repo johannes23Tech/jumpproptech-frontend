@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { validatePassword } from '../utils/security';
 import { useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 
 // South African phone normalisation. Accepts 7-10 digits or a leading 0
 // (e.g. 0821234567). The backend re-validates via sms_normalize_phone.
@@ -220,21 +221,24 @@ export default function Login() {
 
             <div className="field field-password">
               <label className="field-label" htmlFor="login-password">Password</label>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="login-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={isRegistering ? 'new-password' : 'current-password'}
-              />
-              <button
-                type="button"
-                className="field-toggle"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
+              <div className="field-password-input">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="login-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                />
+                <button
+                  type="button"
+                  className="field-toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
             {errors.password && <small style={{ marginTop: 4, color: 'var(--color-error)' }}>{errors.password}</small>}
             {isRegistering && (
@@ -246,21 +250,24 @@ export default function Login() {
             {isRegistering && (
               <div className="field field-password">
                 <label className="field-label" htmlFor="login-confirm">Confirm password</label>
-                <input
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  id="login-confirm"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  autoComplete="new-password"
-                />
-                <button
-                  type="button"
-                  className="field-toggle"
-                  onClick={() => setShowConfirmPassword((v) => !v)}
-                  aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'}
-                >
-                  {showConfirmPassword ? 'Hide' : 'Show'}
-                </button>
+                <div className="field-password-input">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    id="login-confirm"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    className="field-toggle"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'}
+                    aria-pressed={showConfirmPassword}
+                  >
+                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
             )}
             {errors.confirmPassword && <small style={{ marginTop: 4, color: 'var(--color-error)' }}>{errors.confirmPassword}</small>}

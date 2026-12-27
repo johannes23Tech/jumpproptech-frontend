@@ -261,6 +261,14 @@ form {
   position: relative;
 }
 
+.field-password input {
+  padding-right: 44px;
+}
+
+.field-password-input {
+  position: relative;
+}
+
 .field-label {
   font-size: var(--fs-label);
   font-weight: 600;
@@ -301,26 +309,39 @@ input:-webkit-autofill:focus {
 
 .field-toggle {
   position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translatey(-50%);
+  top: 0;
+  bottom: 0;
+  right: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  min-width: 52px;
-  font-size: 12px;
-  font-weight: 600;
+  width: auto;
+  height: auto;
+  min-height: unset;
+  min-width: unset;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
   color: var(--color-text-muted);
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: rgba(0,0,0,0.03);
+  background: transparent;
+  border: none;
+  border-radius: 0;
   line-height: 1;
+  cursor: pointer;
+}
+
+.field-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.field-toggle:hover {
+  color: var(--color-black);
 }
 
 .field-toggle[aria-pressed="true"] {
   color: var(--color-gold-dark);
-  background: var(--color-gold-soft);
 }
 
 .field-remember {
